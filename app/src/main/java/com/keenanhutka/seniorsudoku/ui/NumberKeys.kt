@@ -107,7 +107,33 @@ internal fun numberKeyLabel(
     }
 }
 
-/** What TalkBack calls the tap on a number key. */
+/** TalkBack for one key. With Notes on, a filled square still explains itself. */
+internal fun digitKeyDescription(
+    digit: Int,
+    notesOn: Boolean,
+    cellDigit: Int,
+    cellGiven: Boolean,
+    cellWrong: Boolean,
+    pencil: Boolean,
+    heldOff: Boolean,
+): String {
+    require(digit in 1..9) { "A digit is 1 to 9." }
+    val inCell = cellDigit == digit && cellDigit != 0
+    if (notesOn && cellGiven && inCell) return "$digit, given"
+    if (notesOn && cellWrong && inCell) return "$digit, wrong"
+    if (notesOn && !cellGiven && cellDigit != 0 && inCell) return "$digit, erase to change it."
+    if (notesOn && !cellGiven && cellDigit != 0) return "$digit, erase first"
+    return numberKeyLabel(
+        digit,
+        entered = if (notesOn) pencil else inCell,
+        wrong = cellWrong && inCell,
+        noted = notesOn && pencil,
+        given = cellGiven && inCell,
+        heldOff = heldOff,
+        pencil = pencil,
+        needsErase = !notesOn && !cellGiven && cellDigit != 0 && !cellWrong && !inCell,
+    )
+}
 internal fun numberKeyAction(notesOn: Boolean, noted: Boolean, wrong: Boolean = false): String = when {
     wrong -> "Remove"
     notesOn && noted -> "Remove note"
@@ -214,20 +240,28 @@ private fun DigitRow(
             val entered = if (notesOn) pencil else enteredDigit == digit
             val wrong = entered && enteredIsWrong && !notesOn
             val held = heldOffKey(notesOn, digit, heldOffDigits)
-            val needsErase = !notesOn && !given && enteredDigit != 0 && !enteredIsWrong
             val keyOn = digitKeyEnabled(enabled, notesOn, entered && !notesOn, wrong, heldOff = held)
+            val description = digitKeyDescription(
+                digit,
+                notesOn,
+                cellDigit = enteredDigit,
+                cellGiven = given,
+                cellWrong = enteredIsWrong,
+                pencil = pencil,
+                heldOff = held && !entered,
+            )
             DigitKey(
                 digit = digit,
                 enabled = keyOn,
                 quiet = quietKey(keyOn),
-                heldOff = held && !entered,
-                pencil = pencil,
-                needsErase = needsErase,
+                description = description,
+                action = if (!keyOn && notesOn && !given && enteredDigit != 0) {
+                    "Erase first"
+                } else {
+                    numberKeyAction(notesOn, notesOn && entered, wrong)
+                },
                 entered = entered,
                 wrong = wrong,
-                noted = notesOn && entered,
-                notesOn = notesOn,
-                given = given && entered,
                 onClick = { onDigit(digit) },
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
@@ -239,22 +273,18 @@ private fun DigitRow(
 private fun DigitKey(
     digit: Int,
     enabled: Boolean,
+    quiet: Boolean,
+    description: String,
+    action: String,
     entered: Boolean,
     wrong: Boolean,
-    quiet: Boolean,
-    heldOff: Boolean,
-    pencil: Boolean,
-    needsErase: Boolean,
-    noted: Boolean,
-    notesOn: Boolean,
-    given: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
     KeyFace(
         text = digit.toString(),
-        description = numberKeyLabel(digit, entered, wrong, noted, given, heldOff = heldOff, pencil = pencil, needsErase = needsErase),
-        action = numberKeyAction(notesOn, noted, wrong),
+        description = description,
+        action = action,
         enabled = enabled,
         entered = entered,
         wrong = wrong,
