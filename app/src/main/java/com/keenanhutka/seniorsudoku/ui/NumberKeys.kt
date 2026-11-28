@@ -77,6 +77,10 @@ internal fun quietHeldKey(held: Boolean, enabled: Boolean): Boolean = held && !e
 
 /** A key that will not take a tap should look quiet, including the number already in the square. */
 internal fun quietKey(enabled: Boolean): Boolean = !enabled
+
+/** A solid key looks ready to tap. A dim key stays outlined. */
+internal fun keyIsSolid(entered: Boolean, wrong: Boolean, quiet: Boolean): Boolean =
+    entered && !wrong && !quiet
 internal fun wrongKeyOutlined(wrong: Boolean): Boolean = wrong
 
 /** What TalkBack reads for one number key. */
@@ -300,21 +304,22 @@ private fun KeyFace(
     val fill = MaterialTheme.colorScheme.primary
     val onFill = MaterialTheme.colorScheme.onPrimary
     val outlined = wrongKeyOutlined(wrong)
+    val solid = keyIsSolid(entered, wrong, quiet)
     val borderColor = when {
         outlined -> WrongInk
-        entered -> fill
+        solid -> fill
         else -> ink
     }
     val textColor = when {
         outlined -> WrongInk
-        entered -> onFill
+        solid -> onFill
         else -> ink
     }
     Box(
         modifier
             .alpha(if (quiet) 0.72f else 1f)
             .clip(KeyShape)
-            .background(if (entered && !outlined) fill else paper)
+            .background(if (solid) fill else paper)
             .border(2.dp, borderColor, KeyShape)
             .clickable(enabled = enabled, onClickLabel = action, onClick = onClick)
             .semantics { contentDescription = description },
