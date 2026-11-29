@@ -208,8 +208,11 @@ internal fun noticeAfterChange(
 /** How tall the hint box is, in pixels. Never slices a line in half. */
 internal fun noticeHeight(linePx: Float, capPx: Float): Float {
     if (linePx <= 0f || capPx <= 0f) return capPx.coerceAtLeast(0f)
-    val lines = (capPx / linePx).toInt().coerceAtLeast(1)
-    return linePx * lines
+    val ratio = capPx / linePx
+    val whole = ratio.toInt()
+    // A cap of three line heights can divide as 2.999. Count that line.
+    val lines = if (ratio - whole >= 0.99f) whole + 1 else whole
+    return linePx * lines.coerceAtLeast(1)
 }
 
 private enum class Page { Home, Loading, Play }
