@@ -53,6 +53,8 @@ class CellLabelTest {
             selectionLine(28, 3, given = false, wrong = false),
         )
         assertEquals("Row 4, column 2. Notes 1, 4.", selectionLine(28, 0, given = false, wrong = false, notes = setOf(4, 1)))
+        assertEquals(emptySet<Int>(), notesWhileHint(true, setOf(1, 4)))
+        assertEquals(setOf(1, 4), notesWhileHint(false, setOf(1, 4)))
         assertEquals(
             "Row 4, column 2. 5 is not for this square.",
             selectionLine(28, 0, given = false, wrong = false, heldOff = setOf(5)),

@@ -270,8 +270,8 @@ private fun Square(
 ) {
     val digit = game.board[index]
     val given = game.isGiven(index)
-    val notes = game.notesAt(index)
     val marked = selected == index
+    val notes = notesWhileHint(hintShowing && marked, game.notesAt(index))
     val label = cellLabel(
         index = index,
         digit = digit,

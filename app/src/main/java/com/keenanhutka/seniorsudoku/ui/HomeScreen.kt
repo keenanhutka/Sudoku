@@ -558,7 +558,7 @@ private fun PlayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScreenHeader(title, selected, digit, given, wrong, notes, if (notesOn) emptySet() else heldDigits, checkMessage, noticeIsError, onHome)
+                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, checkMessage, noticeIsError, onHome)
                     SudokuBoard(
                         game = game,
                         selected = selected,
@@ -610,7 +610,7 @@ private fun PlayScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenHeader(title, selected, digit, given, wrong, notes, if (notesOn) emptySet() else heldDigits, checkMessage, noticeIsError, onHome)
+                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, checkMessage, noticeIsError, onHome)
                 SudokuBoard(
                     game = game,
                     selected = selected,

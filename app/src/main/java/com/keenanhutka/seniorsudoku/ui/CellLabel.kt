@@ -25,6 +25,10 @@ fun cellLabel(
     return "Row $row, column $column, $body$selectedWord"
 }
 
+/** Pencil marks stay in the game. A hint is the only claim about that square. */
+internal fun notesWhileHint(hintOnThisSquare: Boolean, notes: Set<Int>): Set<Int> =
+    if (hintOnThisSquare) emptySet() else notes
+
 /** The line under the title. Null means nothing is selected. */
 fun selectionLine(
     index: Int?,
