@@ -831,7 +831,8 @@ private fun ScreenHeader(
         val noticeMax = with(LocalDensity.current) {
             val line = MaterialTheme.typography.titleLarge.lineHeight
             val linePx = if (line == TextUnit.Unspecified) 0f else line.toPx()
-            noticeHeight(linePx, 56.dp.toPx()).toDp()
+            val capPx = if (linePx <= 0f) 96.dp.toPx() else linePx * 4
+            noticeHeight(linePx, capPx).toDp()
         }
         Text(
             text = checkMessage,
