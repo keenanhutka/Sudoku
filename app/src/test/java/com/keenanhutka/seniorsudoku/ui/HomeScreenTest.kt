@@ -55,6 +55,11 @@ class HomeScreenTest {
         assertNull(messageAfterBlockedNote(NoHint, stuck = false))
         assertNull(messageAfterBlockedNote(null, stuck = true))
         assertEquals(HintMistake, messageAfterBlockedNote(HintMistake, stuck = false, wrongCount = 1))
+        assertTrue(mistakeOnScreen(HintMistake))
+        assertTrue(mistakeOnScreen(BlockedNote, covered = HintMistake))
+        assertTrue(mistakeOnScreen(BlockedNote, covered = "1 number looks wrong."))
+        assertFalse(mistakeOnScreen(BlockedNote, covered = NoHint))
+        assertFalse(mistakeOnScreen(NoHint))
         assertEquals(
             "1 number looks wrong.",
             messageAfterBlockedNote("2 numbers look wrong.", stuck = false, wrongCount = 1),

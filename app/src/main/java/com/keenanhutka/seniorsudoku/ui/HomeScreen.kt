@@ -111,6 +111,10 @@ internal fun askingToFix(message: String?): Boolean {
     return message == HintMistake || message.endsWith("wrong.")
 }
 
+/** A blocked note can cover the warning. The marked square still keeps its place. */
+internal fun mistakeOnScreen(message: String?, covered: String? = null): Boolean =
+    askingToFix(message) || (message == BlockedNote && askingToFix(covered))
+
 /** Why Hint is dim. Null when a tap can show a hint. */
 internal fun hintToolReason(
     hintShowing: Boolean,
@@ -553,11 +557,11 @@ fun HomeScreen() {
                         previous,
                         index,
                         hintShowing,
-                        mistakeShowing = askingToFix(checkMessage),
+                        mistakeShowing = mistakeOnScreen(checkMessage, noHintAside),
                     )
                     selected = next
                     heldOff = releaseHeldOff(heldOff, next)
-                    if (clearHint || checkMessage == BlockedNote) {
+                    if (clearHint || (checkMessage == BlockedNote && next != previous)) {
                         val leftWrong = current?.let { playing ->
                             previous != null && playing.isWrong(previous)
                         } == true
@@ -651,7 +655,7 @@ private fun PlayScreen(
                         selected = selected,
                         onSelect = onSelect,
                         hintShowing = hintShowing,
-                        mistakeShowing = askingToFix(checkMessage),
+                        mistakeShowing = mistakeOnScreen(checkMessage, savedNoHint),
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 }
@@ -704,7 +708,7 @@ private fun PlayScreen(
                     selected = selected,
                     onSelect = onSelect,
                     hintShowing = hintShowing,
-                    mistakeShowing = askingToFix(checkMessage),
+                    mistakeShowing = mistakeOnScreen(checkMessage, savedNoHint),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
                 PlayTools(
