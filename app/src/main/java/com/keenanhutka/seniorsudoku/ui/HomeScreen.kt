@@ -120,14 +120,24 @@ internal fun hintToolReason(
     hintShowing -> "a hint is showing"
     askingToFix(message) -> "fix a wrong number first"
     message == NoHint || message == NoMistakesNoHint -> "no simple hint right now"
+    message == BlockedNote && askingToFix(savedNoHint) -> "fix a wrong number first"
     message == BlockedNote && (savedNoHint == NoHint || savedNoHint == NoMistakesNoHint) ->
         "no simple hint right now"
     else -> null
 }
 
-/** Put the no-hint sentence back when a blocked note goes away and the board is still stuck. */
-internal fun messageAfterBlockedNote(savedNoHint: String?, stuck: Boolean): String? =
-    if (stuck && (savedNoHint == NoHint || savedNoHint == NoMistakesNoHint)) savedNoHint else null
+/** Put the covered sentence back when a blocked note goes away, if it is still true. */
+internal fun messageAfterBlockedNote(
+    savedNoHint: String?,
+    stuck: Boolean,
+    wrongCount: Int = 0,
+    unfinished: Boolean = true,
+): String? = when {
+    askingToFix(savedNoHint) && wrongCount > 0 ->
+        if (savedNoHint == HintMistake) HintMistake else mistakeMessage(wrongCount, unfinished)
+    (savedNoHint == NoHint || savedNoHint == NoMistakesNoHint) && stuck && wrongCount == 0 -> savedNoHint
+    else -> null
+}
 
 /** A no-hint sentence stays up when the next board still has no simple step. */
 internal fun stillNoSimpleHint(
@@ -294,14 +304,18 @@ fun HomeScreen() {
     fun dismissBlockedNote() {
         if (checkMessage != BlockedNote) return
         val playing = game
-        val stuck = playing != null && stillNoSimpleHint(
-            noHintAside,
+        val saved = noHintAside
+        val wrongs = playing?.wrongCells().orEmpty()
+        val unfinished = playing?.isComplete() == false
+        val stuck = playing != null && !askingToFix(saved) && stillNoSimpleHint(
+            saved,
             playing.isComplete(),
-            playing.wrongCells().size,
+            wrongs.size,
             findHint(playing.board, playing.solution),
         )
-        checkMessage = messageAfterBlockedNote(noHintAside, stuck)
-        noticeIsError = false
+        val restored = messageAfterBlockedNote(saved, stuck, wrongs.size, unfinished)
+        checkMessage = restored
+        noticeIsError = askingToFix(restored)
         noHintAside = null
     }
 
@@ -369,9 +383,11 @@ fun HomeScreen() {
             heldOff = releaseHeldOff(heldOff, selected)
             return
         }
+        val covered = if (checkMessage == BlockedNote) noHintAside else null
+        val active = covered ?: checkMessage
         val digitNow = if (index != null) next.board[index] else -1
         val update = noticeAfterChange(
-            checkMessage,
+            active,
             next.wrongCells(),
             unfinished = !next.isComplete(),
             selected = index,
@@ -388,10 +404,8 @@ fun HomeScreen() {
             }
         } else {
             val hintNow = findHint(next.board, next.solution)
-            if (stillNoSimpleHint(checkMessage, next.isComplete(), wrongs.size, hintNow)) {
-                hintShowing = false
-            } else if (stillNoSimpleHint(noHintAside, next.isComplete(), wrongs.size, hintNow)) {
-                checkMessage = noHintAside
+            if (stillNoSimpleHint(active, next.isComplete(), wrongs.size, hintNow)) {
+                checkMessage = active
                 noticeIsError = false
                 hintShowing = false
                 noHintAside = null
@@ -416,7 +430,9 @@ fun HomeScreen() {
             if (playing.board[index] != 0) return@onDigit
             val next = playing.toggleNote(index, number)
             if (next === playing && number !in playing.notesAt(index)) {
-                if (checkMessage == NoHint || checkMessage == NoMistakesNoHint) noHintAside = checkMessage
+                if (checkMessage == NoHint || checkMessage == NoMistakesNoHint || askingToFix(checkMessage)) {
+                    noHintAside = checkMessage
+                }
                 checkMessage = BlockedNote
                 noticeIsError = true
                 hintShowing = false
@@ -460,6 +476,7 @@ fun HomeScreen() {
             findHint(playing.board, playing.solution) == null
         val message = checkNotice(wrongs.size, unfinished = !playing.isComplete(), noSimpleHint = stuck)
         checkMessage = message
+        noHintAside = null
         noticeIsError = !message.startsWith("No mistakes")
         hintShowing = false
         if (wrongs.isNotEmpty()) {
@@ -474,6 +491,7 @@ fun HomeScreen() {
         val playing = game ?: return@onHint
         val result = findHint(playing.board, playing.solution)
         checkMessage = hintMessage(result)
+        noHintAside = null
         noticeIsError = result is HintResult.MistakeFound
         hintShowing = result is HintResult.Single
         val index = hintIndex(result)
