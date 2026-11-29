@@ -116,10 +116,13 @@ internal fun digitKeyDescription(
     cellWrong: Boolean,
     pencil: Boolean,
     heldOff: Boolean,
+    padEnabled: Boolean = true,
 ): String {
     require(digit in 1..9) { "A digit is 1 to 9." }
     val inCell = cellDigit == digit && cellDigit != 0
-    if (notesOn && cellGiven && inCell) return "$digit, given"
+    if (cellGiven && inCell) return "$digit, given"
+    if (cellGiven) return "$digit, given square"
+    if (!padEnabled && cellDigit == 0) return "$digit, tap a square"
     if (notesOn && cellWrong && inCell) return "$digit, wrong"
     if (notesOn && !cellGiven && cellDigit != 0 && inCell) return "$digit, erase to change it."
     if (notesOn && !cellGiven && cellDigit != 0) return "$digit, erase first"
@@ -252,6 +255,7 @@ private fun DigitRow(
                 cellWrong = enteredIsWrong,
                 pencil = pencil,
                 heldOff = held && !entered,
+                padEnabled = enabled,
             )
             DigitKey(
                 digit = digit,
