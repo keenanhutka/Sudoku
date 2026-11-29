@@ -6,6 +6,7 @@ import com.keenanhutka.seniorsudoku.engine.HintStep
 import com.keenanhutka.seniorsudoku.engine.Level
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,6 +33,9 @@ class HomeScreenTest {
         assertEquals(12f, toolTextFloor(fontScale = 1f, maxSp = 18f), 0.01f)
         assertEquals(6f, toolTextFloor(fontScale = 2f, maxSp = 18f), 0.01f)
         assertEquals(12f, toolTextFloor(fontScale = 0.5f, maxSp = 18f), 0.01f)
+        assertEquals("a hint is showing", hintToolReason(hintShowing = true, message = null))
+        assertEquals("fix a wrong number first", hintToolReason(hintShowing = false, message = HintMistake))
+        assertNull(hintToolReason(hintShowing = false, message = "No mistakes."))
     }
 
     @Test

@@ -111,6 +111,13 @@ internal fun askingToFix(message: String?): Boolean {
     return message == HintMistake || message.endsWith("wrong.")
 }
 
+/** Why Hint is dim. Null when a tap can show a hint. */
+internal fun hintToolReason(hintShowing: Boolean, message: String?): String? = when {
+    hintShowing -> "a hint is showing"
+    askingToFix(message) -> "fix a wrong number first"
+    else -> null
+}
+
 /** The sentence Hint shows. A wrong number blocks the hint. */
 internal fun hintMessage(result: HintResult?): String = when (result) {
     is HintResult.MistakeFound -> HintMistake
@@ -566,7 +573,6 @@ private fun PlayScreen(
                         notesOn = notesOn,
                         notesEnabled = !notesLocked(checkMessage, hintShowing),
                         reviewEnabled = !hintShowing,
-                        hintEnabled = !hintShowing,
                         canUndo = canUndo,
                         debuggable = debuggable,
                         hintShowing = hintShowing,
@@ -614,7 +620,6 @@ private fun PlayScreen(
                     notesOn = notesOn,
                     notesEnabled = !notesLocked(checkMessage, hintShowing),
                     reviewEnabled = !hintShowing,
-                    hintEnabled = !hintShowing,
                     canUndo = canUndo,
                     debuggable = debuggable,
                     hintShowing = hintShowing,
@@ -649,7 +654,6 @@ private fun PlayTools(
     notesOn: Boolean,
     notesEnabled: Boolean,
     reviewEnabled: Boolean,
-    hintEnabled: Boolean,
     canUndo: Boolean,
     debuggable: Boolean,
     hintShowing: Boolean,
@@ -666,6 +670,7 @@ private fun PlayTools(
             askingToFix(checkMessage) -> "fix a wrong number first"
             else -> null
         }
+        val hintReason = hintToolReason(hintShowing, checkMessage)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ToolButton(
                 text = if (notesOn) "Notes on" else "Notes off",
@@ -688,8 +693,8 @@ private fun PlayTools(
             ToolButton(
                 text = "Hint",
                 action = "Show a hint",
-                enabled = hintEnabled,
-                reason = "a hint is showing",
+                enabled = hintReason == null,
+                reason = hintReason,
                 onClick = onHint,
                 modifier = Modifier.widthIn(min = 88.dp).height(ToolHeight),
             )
