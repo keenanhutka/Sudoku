@@ -122,7 +122,8 @@ fun mistakeMessage(count: Int, unfinished: Boolean = false): String {
 }
 
 /** Check on a stuck board keeps the no-hint fact, so Hint does not light up again. */
-internal const val NoMistakesNoHint = "No mistakes. No simple hint right now."
+internal const val NoMistakesNoHint =
+    "No mistakes. The puzzle is not finished. No simple hint right now."
 
 internal fun checkNotice(count: Int, unfinished: Boolean, noSimpleHint: Boolean): String {
     if (count == 0 && unfinished && noSimpleHint) return NoMistakesNoHint
