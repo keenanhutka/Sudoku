@@ -144,7 +144,13 @@ internal fun numberKeyAction(notesOn: Boolean, noted: Boolean, wrong: Boolean = 
     else -> "Enter"
 }
 
-/** A key that will not take a tap must not offer that tap. */
+/** TalkBack for Erase. A dim Erase key says why it will not clear. */
+internal fun eraseKeyDescription(eraseEnabled: Boolean, given: Boolean, padEnabled: Boolean): String {
+    if (eraseEnabled) return "Erase"
+    if (given) return "Erase, given square"
+    if (!padEnabled) return "Erase, tap a square"
+    return "Erase, nothing to clear"
+}
 internal fun keyClickLabel(enabled: Boolean, action: String): String? = if (enabled) action else null
 
 private const val KEY_ROWS = 4
@@ -195,6 +201,7 @@ fun NumberKeys(
             DigitRow(intArrayOf(7, 8, 9), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, onDigit, height)
             WordKey(
                 text = "Erase",
+                description = eraseKeyDescription(eraseEnabled, given, enabled),
                 enabled = eraseEnabled,
                 onClick = onErase,
                 modifier = Modifier.fillMaxWidth().height(height),
@@ -301,13 +308,14 @@ private fun DigitKey(
 @Composable
 private fun WordKey(
     text: String,
+    description: String,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
     KeyFace(
         text = text,
-        description = text,
+        description = description,
         action = text,
         enabled = enabled,
         entered = false,
