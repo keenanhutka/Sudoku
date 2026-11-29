@@ -35,6 +35,7 @@ class HomeScreenTest {
         assertEquals(12f, toolTextFloor(fontScale = 0.5f, maxSp = 18f), 0.01f)
         assertEquals("a hint is showing", hintToolReason(hintShowing = true, message = null))
         assertEquals("fix a wrong number first", hintToolReason(hintShowing = false, message = HintMistake))
+        assertEquals("no simple hint right now", hintToolReason(hintShowing = false, message = NoHint))
         assertNull(hintToolReason(hintShowing = false, message = "No mistakes."))
     }
 
