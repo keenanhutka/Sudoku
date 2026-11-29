@@ -141,6 +141,9 @@ internal fun numberKeyAction(notesOn: Boolean, noted: Boolean, wrong: Boolean = 
     else -> "Enter"
 }
 
+/** A key that will not take a tap must not offer that tap. */
+internal fun keyClickLabel(enabled: Boolean, action: String): String? = if (enabled) action else null
+
 private const val KEY_ROWS = 4
 
 /**
@@ -255,11 +258,7 @@ private fun DigitRow(
                 enabled = keyOn,
                 quiet = quietKey(keyOn),
                 description = description,
-                action = if (!keyOn && notesOn && !given && enteredDigit != 0) {
-                    "Erase first"
-                } else {
-                    numberKeyAction(notesOn, notesOn && entered, wrong)
-                },
+                action = numberKeyAction(notesOn, notesOn && entered, wrong),
                 entered = entered,
                 wrong = wrong,
                 onClick = { onDigit(digit) },
@@ -351,7 +350,7 @@ private fun KeyFace(
             .clip(KeyShape)
             .background(if (solid) fill else paper)
             .border(2.dp, borderColor, KeyShape)
-            .clickable(enabled = enabled, onClickLabel = action, onClick = onClick)
+            .clickable(enabled = enabled, onClickLabel = keyClickLabel(enabled, action), onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

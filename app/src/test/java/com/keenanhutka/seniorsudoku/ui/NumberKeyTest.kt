@@ -2,6 +2,7 @@ package com.keenanhutka.seniorsudoku.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,6 +69,8 @@ class NumberKeyTest {
         assertEquals("Remove", numberKeyAction(notesOn = false, noted = false, wrong = true))
         assertEquals("Add note", numberKeyAction(notesOn = true, noted = false))
         assertEquals("Remove note", numberKeyAction(notesOn = true, noted = true))
+        assertEquals("Enter", keyClickLabel(enabled = true, action = "Enter"))
+        assertNull(keyClickLabel(enabled = false, action = "Erase first"))
     }
 
     @Test
