@@ -712,6 +712,13 @@ private fun PlayTools(
     }
 }
 
+/** How small a tool label may get, in sp, so large system text can still fit. */
+internal fun toolTextFloor(fontScale: Float, maxSp: Float): Float {
+    val scale = if (fontScale < 1f) 1f else fontScale
+    val floor = 12f / scale
+    return if (floor < maxSp) floor else maxSp
+}
+
 @Composable
 private fun ToolButton(
     text: String,
@@ -727,6 +734,7 @@ private fun ToolButton(
     val paper = MaterialTheme.colorScheme.background
     val fill = MaterialTheme.colorScheme.primary
     val onFill = MaterialTheme.colorScheme.onPrimary
+    val floor = toolTextFloor(LocalDensity.current.fontScale, fontSize.value)
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.72f)
@@ -739,16 +747,20 @@ private fun ToolButton(
     ) {
         Text(
             text = text,
-            modifier = Modifier.clearAndSetSemantics {},
+            modifier = Modifier.padding(horizontal = 4.dp).clearAndSetSemantics {},
             color = if (filled) onFill else ink,
             fontSize = fontSize,
-            lineHeight = fontSize,
+            lineHeight = TextUnit.Unspecified,
             letterSpacing = 0.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,
-            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = fontSize),
+            autoSize = if (floor < fontSize.value) {
+                TextAutoSize.StepBased(minFontSize = floor.sp, maxFontSize = fontSize)
+            } else {
+                null
+            },
         )
     }
 }

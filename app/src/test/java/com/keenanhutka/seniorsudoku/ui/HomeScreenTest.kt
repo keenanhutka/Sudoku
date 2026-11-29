@@ -29,6 +29,9 @@ class HomeScreenTest {
         assertEquals("Undo, nothing to undo", toolDescription("Undo", enabled = false, reason = "nothing to undo"))
         assertEquals("Hint, a hint is showing", toolDescription("Hint", enabled = false, reason = "a hint is showing"))
         assertEquals("Notes off", toolDescription("Notes off", enabled = false, reason = null))
+        assertEquals(12f, toolTextFloor(fontScale = 1f, maxSp = 18f), 0.01f)
+        assertEquals(6f, toolTextFloor(fontScale = 2f, maxSp = 18f), 0.01f)
+        assertEquals(12f, toolTextFloor(fontScale = 0.5f, maxSp = 18f), 0.01f)
     }
 
     @Test
