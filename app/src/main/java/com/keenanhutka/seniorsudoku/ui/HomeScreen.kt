@@ -67,7 +67,7 @@ import kotlin.math.max
 
 private val ToolHeight = 56.dp
 private val ToolShape = RoundedCornerShape(8.dp)
-private const val BlockedNote = "That number is already in this row, column, or box."
+internal const val BlockedNote = "That number is already in this row, column, or box."
 private const val CouldNotMake = "Could not make a puzzle. Try again."
 internal const val LeaveWarning = "This puzzle is not saved yet."
 /** Numbers just removed stay off until a different square is marked. */
@@ -112,12 +112,22 @@ internal fun askingToFix(message: String?): Boolean {
 }
 
 /** Why Hint is dim. Null when a tap can show a hint. */
-internal fun hintToolReason(hintShowing: Boolean, message: String?): String? = when {
+internal fun hintToolReason(
+    hintShowing: Boolean,
+    message: String?,
+    savedNoHint: String? = null,
+): String? = when {
     hintShowing -> "a hint is showing"
-    message == NoHint || message == NoMistakesNoHint -> "no simple hint right now"
     askingToFix(message) -> "fix a wrong number first"
+    message == NoHint || message == NoMistakesNoHint -> "no simple hint right now"
+    message == BlockedNote && (savedNoHint == NoHint || savedNoHint == NoMistakesNoHint) ->
+        "no simple hint right now"
     else -> null
 }
+
+/** Put the no-hint sentence back when a blocked note goes away and the board is still stuck. */
+internal fun messageAfterBlockedNote(savedNoHint: String?, stuck: Boolean): String? =
+    if (stuck && (savedNoHint == NoHint || savedNoHint == NoMistakesNoHint)) savedNoHint else null
 
 /** A no-hint sentence stays up when the next board still has no simple step. */
 internal fun stillNoSimpleHint(
@@ -252,6 +262,7 @@ fun HomeScreen() {
     var selected by remember { mutableStateOf<Int?>(null) }
     var notesOn by remember { mutableStateOf(false) }
     var checkMessage by remember { mutableStateOf<String?>(null) }
+    var noHintAside by remember { mutableStateOf<String?>(null) }
     var noticeIsError by remember { mutableStateOf(false) }
     var hintShowing by remember { mutableStateOf(false) }
     var homeNotice by remember { mutableStateOf<String?>(null) }
@@ -276,7 +287,22 @@ fun HomeScreen() {
 
     fun clearNotice() {
         checkMessage = null
+        noHintAside = null
         hintShowing = false
+    }
+
+    fun dismissBlockedNote() {
+        if (checkMessage != BlockedNote) return
+        val playing = game
+        val stuck = playing != null && stillNoSimpleHint(
+            noHintAside,
+            playing.isComplete(),
+            playing.wrongCells().size,
+            findHint(playing.board, playing.solution),
+        )
+        checkMessage = messageAfterBlockedNote(noHintAside, stuck)
+        noticeIsError = false
+        noHintAside = null
     }
 
     fun openPuzzle(level: Level, daily: Boolean) {
@@ -303,6 +329,7 @@ fun HomeScreen() {
             notesOn = false
             heldOff = null
             checkMessage = null
+            noHintAside = null
             hintShowing = false
             loading = false
             page = Page.Play
@@ -317,6 +344,7 @@ fun HomeScreen() {
         notesOn = false
         heldOff = null
         checkMessage = null
+        noHintAside = null
         hintShowing = false
     }
 
@@ -333,6 +361,7 @@ fun HomeScreen() {
         val wrongs = next.wrongCells()
         if (showMistakeAfterHint(wasHint, wrongs.size)) {
             checkMessage = HintMistake
+            noHintAside = null
             noticeIsError = true
             hintShowing = false
             notesOn = false
@@ -350,16 +379,25 @@ fun HomeScreen() {
         )
         if (update.message != null) {
             checkMessage = update.message
+            noHintAside = null
             noticeIsError = true
             hintShowing = false
             if (update.mark != null) {
                 selected = update.mark
                 heldOff = releaseHeldOff(heldOff, update.mark)
             }
-        } else if (stillNoSimpleHint(checkMessage, next.isComplete(), wrongs.size, findHint(next.board, next.solution))) {
-            hintShowing = false
         } else {
-            clearNotice()
+            val hintNow = findHint(next.board, next.solution)
+            if (stillNoSimpleHint(checkMessage, next.isComplete(), wrongs.size, hintNow)) {
+                hintShowing = false
+            } else if (stillNoSimpleHint(noHintAside, next.isComplete(), wrongs.size, hintNow)) {
+                checkMessage = noHintAside
+                noticeIsError = false
+                hintShowing = false
+                noHintAside = null
+            } else {
+                clearNotice()
+            }
         }
     }
 
@@ -378,13 +416,14 @@ fun HomeScreen() {
             if (playing.board[index] != 0) return@onDigit
             val next = playing.toggleNote(index, number)
             if (next === playing && number !in playing.notesAt(index)) {
+                if (checkMessage == NoHint || checkMessage == NoMistakesNoHint) noHintAside = checkMessage
                 checkMessage = BlockedNote
                 noticeIsError = true
                 hintShowing = false
                 return@onDigit
             }
             game = next
-            if (checkMessage == BlockedNote) checkMessage = null
+            dismissBlockedNote()
         } else {
             val held = heldOff
             if (held != null && heldOffDigit(number, index, playing.board[index], held.first, held.second)) {
@@ -489,6 +528,7 @@ fun HomeScreen() {
                 debuggable = debuggable,
                 hintShowing = hintShowing,
                 heldDigits = heldDigits,
+                savedNoHint = noHintAside,
                 onSelect = { index ->
                     val previous = selected
                     val (next, clearHint) = selectionAfterTap(
@@ -505,11 +545,16 @@ fun HomeScreen() {
                         } == true
                         if (warningAfterLeavingHint(clearHint, leftWrong)) {
                             checkMessage = HintMistake
+                            noHintAside = null
                             noticeIsError = true
                             hintShowing = false
                             notesOn = false
+                        } else if (checkMessage == BlockedNote) {
+                            dismissBlockedNote()
+                            hintShowing = false
                         } else {
                             checkMessage = null
+                            noHintAside = null
                             hintShowing = false
                         }
                     }
@@ -517,7 +562,7 @@ fun HomeScreen() {
                 onNotes = {
                     if (!notesLocked(checkMessage, hintShowing)) {
                         notesOn = !notesOn
-                        if (checkMessage == BlockedNote) checkMessage = null
+                        dismissBlockedNote()
                     }
                 },
                 onUndo = onUndo,
@@ -549,6 +594,7 @@ private fun PlayScreen(
     canUndo: Boolean,
     debuggable: Boolean,
     hintShowing: Boolean,
+    savedNoHint: String?,
     heldDigits: Set<Int>,
     onSelect: (Int) -> Unit,
     onNotes: () -> Unit,
@@ -603,6 +649,7 @@ private fun PlayScreen(
                         debuggable = debuggable,
                         hintShowing = hintShowing,
                         checkMessage = checkMessage,
+                        savedNoHint = savedNoHint,
                         onNotes = onNotes,
                         onUndo = onUndo,
                         onCheck = onCheck,
@@ -650,6 +697,7 @@ private fun PlayScreen(
                     debuggable = debuggable,
                     hintShowing = hintShowing,
                     checkMessage = checkMessage,
+                    savedNoHint = savedNoHint,
                     onNotes = onNotes,
                     onUndo = onUndo,
                     onCheck = onCheck,
@@ -684,6 +732,7 @@ private fun PlayTools(
     debuggable: Boolean,
     hintShowing: Boolean,
     checkMessage: String?,
+    savedNoHint: String?,
     onNotes: () -> Unit,
     onUndo: () -> Unit,
     onCheck: () -> Unit,
@@ -696,7 +745,7 @@ private fun PlayTools(
             askingToFix(checkMessage) -> "fix a wrong number first"
             else -> null
         }
-        val hintReason = hintToolReason(hintShowing, checkMessage)
+        val hintReason = hintToolReason(hintShowing, checkMessage, savedNoHint)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ToolButton(
                 text = if (notesOn) "Notes on" else "Notes off",
