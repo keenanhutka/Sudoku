@@ -55,6 +55,10 @@ class NumberKeyTest {
         assertEquals("5, wrong", numberKeyLabel(5, entered = true, wrong = true))
         assertEquals("5, not for this square", numberKeyLabel(5, entered = false, heldOff = true))
         assertEquals("5, key stays off", numberKeyLabel(5, entered = false, heldOff = true, pencil = true))
+        assertEquals(
+            "5, not for this square",
+            numberKeyLabel(5, entered = false, heldOff = true, pencil = 5 in notesWhileHint(true, setOf(5))),
+        )
         assertEquals("4, erase first", numberKeyLabel(4, entered = false, needsErase = true))
         assertEquals("5, not for this square", numberKeyLabel(5, entered = false, heldOff = true, needsErase = true))
         assertFalse(quietHeldKey(held = true, enabled = true))
