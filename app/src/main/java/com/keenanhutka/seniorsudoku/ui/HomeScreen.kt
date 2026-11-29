@@ -716,7 +716,7 @@ private fun ToolButton(
             .clip(ToolShape)
             .background(if (filled) fill else paper)
             .border(2.dp, if (filled) fill else ink, ToolShape)
-            .clickable(enabled = enabled, onClickLabel = action, onClick = onClick)
+            .clickable(enabled = enabled, onClickLabel = keyClickLabel(enabled, action), onClick = onClick)
             .semantics { contentDescription = text },
         contentAlignment = Alignment.Center,
     ) {
