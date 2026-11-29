@@ -253,7 +253,12 @@ fun HomeScreen() {
     val notes = selected?.let { game?.notesAt(it) } ?: emptySet()
     val cellEmpty = digit == 0
     val accept = keysAcceptDigit(selected != null, given, notesOn, cellEmpty)
-    val canErase = canEraseCell(selected != null, given, digit != 0, notes.isNotEmpty())
+    val canErase = canEraseCell(
+        selected != null,
+        given,
+        digit != 0,
+        notesWhileHint(hintShowing, notes).isNotEmpty(),
+    )
     val heldDigits = heldOff?.let { (cell, numbers) -> if (cell == selected) numbers else emptySet() } ?: emptySet()
 
     fun clearNotice() {

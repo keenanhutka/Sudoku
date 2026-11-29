@@ -24,6 +24,14 @@ class NumberKeyTest {
         assertFalse(canEraseCell(hasSelection = true, given = false, hasDigit = false, hasNotes = false))
         assertTrue(canEraseCell(hasSelection = true, given = false, hasDigit = true, hasNotes = false))
         assertTrue(canEraseCell(hasSelection = true, given = false, hasDigit = false, hasNotes = true))
+        assertFalse(
+            canEraseCell(
+                hasSelection = true,
+                given = false,
+                hasDigit = false,
+                hasNotes = notesWhileHint(true, setOf(1, 4)).isNotEmpty(),
+            ),
+        )
     }
 
     @Test
