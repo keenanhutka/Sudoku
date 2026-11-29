@@ -18,8 +18,8 @@ class SinglesTest {
         assertEquals(1, step?.column)
         assertEquals(1, step?.digit)
         assertEquals(
-            "Row 1, column 1 can only be a 1, " +
-                "because every other digit already appears in its row, column or box.",
+            "Row 1, column 1 can only be a 1. " +
+                "Other digits are already used.",
             step?.sentence,
         )
     }

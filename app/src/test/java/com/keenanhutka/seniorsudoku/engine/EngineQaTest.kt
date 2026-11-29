@@ -41,8 +41,8 @@ class EngineQaTest {
         }
         val step = findNextSingle(Board.fromDigits(digits))
         assertEquals(
-            "Row 1, column 1 can only be an 8, " +
-                "because every other digit already appears in its row, column or box.",
+            "Row 1, column 1 can only be an 8. " +
+                "Other digits are already used.",
             step?.sentence,
         )
     }
@@ -51,8 +51,8 @@ class EngineQaTest {
     fun sampleFirstStepAndHardPuzzleNeverPlaceAWrongDigit() {
         val sample = Board.fromText(SAMPLE)
         assertEquals(
-            "Row 5, column 5 can only be a 5, " +
-                "because every other digit already appears in its row, column or box.",
+            "Row 5, column 5 can only be a 5. " +
+                "Other digits are already used.",
             findNextSingle(sample)?.sentence,
         )
         checkWalk(sample, Board.fromText(SOLUTION))
@@ -179,8 +179,8 @@ class EngineQaTest {
             row = row,
             column = column,
             digit = digit,
-            sentence = "Row $row, column $column can only be $article $digit, " +
-                "because every other digit already appears in its row, column or box.",
+            sentence = "Row $row, column $column can only be $article $digit. " +
+                "Other digits are already used.",
         )
     }
 
@@ -192,11 +192,8 @@ class EngineQaTest {
             0 -> "In row $number, the digit $digit has only one place to go: column $column."
             1 -> "In column $number, the digit $digit has only one place to go: row $row."
             else -> {
-                val startRow = house / 3 * 3 + 1
-                val startColumn = house % 3 * 3 + 1
                 val article = if (digit == 8) "an" else "a"
-                "Row $row, column $column is the only place for $article $digit in the box " +
-                    "on rows $startRow to ${startRow + 2}, columns $startColumn to ${startColumn + 2}."
+                "Row $row, column $column is the only place for $article $digit in this box."
             }
         }
         return HintStep("Hidden single", row, column, digit, sentence)

@@ -95,8 +95,8 @@ private fun nakedStep(index: Int, digit: Int): HintStep {
         row = row,
         column = column,
         digit = digit,
-        sentence = "Row $row, column $column can only be $article $digit, " +
-            "because every other digit already appears in its row, column or box.",
+        sentence = "Row $row, column $column can only be $article $digit. " +
+            "Other digits are already used.",
     )
 }
 
@@ -138,11 +138,8 @@ private fun hiddenStep(kind: HouseKind, house: Int, index: Int, digit: Int): Hin
         HouseKind.Column ->
             "In column $houseNumber, the digit $digit has only one place to go: row $row."
         HouseKind.Box -> {
-            val startRow = (house / Board.BOX) * Board.BOX + 1
-            val startColumn = (house % Board.BOX) * Board.BOX + 1
             val article = if (digit == 8) "an" else "a"
-            "Row $row, column $column is the only place for $article $digit in the box " +
-                "on rows $startRow to ${startRow + 2}, columns $startColumn to ${startColumn + 2}."
+            "Row $row, column $column is the only place for $article $digit in this box."
         }
     }
     return HintStep(HIDDEN, row, column, digit, sentence)
