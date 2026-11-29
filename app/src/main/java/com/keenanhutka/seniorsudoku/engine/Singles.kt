@@ -96,7 +96,7 @@ private fun nakedStep(index: Int, digit: Int): HintStep {
         column = column,
         digit = digit,
         sentence = "Row $row, column $column can only be $article $digit. " +
-            "Other digits are already used.",
+            "The others are already in that row, column, or box.",
     )
 }
 
