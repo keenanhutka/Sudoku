@@ -114,7 +114,7 @@ internal fun askingToFix(message: String?): Boolean {
 /** Why Hint is dim. Null when a tap can show a hint. */
 internal fun hintToolReason(hintShowing: Boolean, message: String?): String? = when {
     hintShowing -> "a hint is showing"
-    message == NoHint -> "no simple hint right now"
+    message == NoHint || message == NoMistakesNoHint -> "no simple hint right now"
     askingToFix(message) -> "fix a wrong number first"
     else -> null
 }
@@ -402,7 +402,10 @@ fun HomeScreen() {
         val playing = game ?: return@onCheck
         if (hintShowing) return@onCheck
         val wrongs = playing.wrongCells()
-        val message = mistakeMessage(wrongs.size, unfinished = !playing.isComplete())
+        val stuck = wrongs.isEmpty() &&
+            !playing.isComplete() &&
+            findHint(playing.board, playing.solution) == null
+        val message = checkNotice(wrongs.size, unfinished = !playing.isComplete(), noSimpleHint = stuck)
         checkMessage = message
         noticeIsError = !message.startsWith("No mistakes")
         hintShowing = false

@@ -97,6 +97,11 @@ class CellLabelTest {
     fun checkMyNumbersNamesHowManyAreWrong() {
         assertEquals("No mistakes.", mistakeMessage(0))
         assertEquals("No mistakes. The puzzle is not finished.", mistakeMessage(0, unfinished = true))
+        assertEquals(NoMistakesNoHint, checkNotice(0, unfinished = true, noSimpleHint = true))
+        assertEquals(
+            "No mistakes. The puzzle is not finished.",
+            checkNotice(0, unfinished = true, noSimpleHint = false),
+        )
         assertEquals("1 number looks wrong.", mistakeMessage(1, unfinished = true))
         assertEquals("2 numbers look wrong.", mistakeMessage(2))
         assertThrows(IllegalArgumentException::class.java) { mistakeMessage(-1) }
