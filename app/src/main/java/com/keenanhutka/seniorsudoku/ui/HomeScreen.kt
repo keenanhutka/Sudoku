@@ -119,6 +119,18 @@ internal fun hintToolReason(hintShowing: Boolean, message: String?): String? = w
     else -> null
 }
 
+/** A no-hint sentence stays up when the next board still has no simple step. */
+internal fun stillNoSimpleHint(
+    message: String?,
+    complete: Boolean,
+    wrongCount: Int,
+    hint: HintResult?,
+): Boolean {
+    if (message != NoHint && message != NoMistakesNoHint) return false
+    if (complete || wrongCount > 0) return false
+    return hint == null
+}
+
 /** The sentence Hint shows. A wrong number blocks the hint. */
 internal fun hintMessage(result: HintResult?): String = when (result) {
     is HintResult.MistakeFound -> HintMistake
@@ -344,6 +356,8 @@ fun HomeScreen() {
                 selected = update.mark
                 heldOff = releaseHeldOff(heldOff, update.mark)
             }
+        } else if (stillNoSimpleHint(checkMessage, next.isComplete(), wrongs.size, findHint(next.board, next.solution))) {
+            hintShowing = false
         } else {
             clearNotice()
         }

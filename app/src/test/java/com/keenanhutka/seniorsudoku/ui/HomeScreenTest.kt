@@ -37,6 +37,12 @@ class HomeScreenTest {
         assertEquals("fix a wrong number first", hintToolReason(hintShowing = false, message = HintMistake))
         assertEquals("no simple hint right now", hintToolReason(hintShowing = false, message = NoHint))
         assertEquals("no simple hint right now", hintToolReason(hintShowing = false, message = NoMistakesNoHint))
+        assertTrue(stillNoSimpleHint(NoHint, complete = false, wrongCount = 0, hint = null))
+        assertTrue(stillNoSimpleHint(NoMistakesNoHint, complete = false, wrongCount = 0, hint = null))
+        assertFalse(stillNoSimpleHint(NoHint, complete = false, wrongCount = 0, hint = HintResult.MistakeFound(0)))
+        assertFalse(stillNoSimpleHint(NoHint, complete = true, wrongCount = 0, hint = null))
+        assertFalse(stillNoSimpleHint(NoHint, complete = false, wrongCount = 1, hint = null))
+        assertFalse(stillNoSimpleHint("No mistakes.", complete = false, wrongCount = 0, hint = null))
         assertNull(hintToolReason(hintShowing = false, message = "No mistakes."))
     }
 
