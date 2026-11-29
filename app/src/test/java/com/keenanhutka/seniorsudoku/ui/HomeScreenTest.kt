@@ -25,6 +25,10 @@ class HomeScreenTest {
         assertEquals("Medium", playTitle(Level.Medium, today = false))
         assertEquals("Hard", playTitle(Level.Hard, today = false))
         assertEquals("This puzzle is not saved yet.", LeaveWarning)
+        assertEquals("Undo", toolDescription("Undo", enabled = true, reason = "nothing to undo"))
+        assertEquals("Undo, nothing to undo", toolDescription("Undo", enabled = false, reason = "nothing to undo"))
+        assertEquals("Hint, a hint is showing", toolDescription("Hint", enabled = false, reason = "a hint is showing"))
+        assertEquals("Notes off", toolDescription("Notes off", enabled = false, reason = null))
     }
 
     @Test

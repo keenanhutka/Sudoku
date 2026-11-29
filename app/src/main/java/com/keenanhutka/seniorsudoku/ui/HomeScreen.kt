@@ -568,6 +568,8 @@ private fun PlayScreen(
                         hintEnabled = !hintShowing,
                         canUndo = canUndo,
                         debuggable = debuggable,
+                        hintShowing = hintShowing,
+                        checkMessage = checkMessage,
                         onNotes = onNotes,
                         onUndo = onUndo,
                         onCheck = onCheck,
@@ -614,6 +616,8 @@ private fun PlayScreen(
                     hintEnabled = !hintShowing,
                     canUndo = canUndo,
                     debuggable = debuggable,
+                    hintShowing = hintShowing,
+                    checkMessage = checkMessage,
                     onNotes = onNotes,
                     onUndo = onUndo,
                     onCheck = onCheck,
@@ -647,6 +651,8 @@ private fun PlayTools(
     hintEnabled: Boolean,
     canUndo: Boolean,
     debuggable: Boolean,
+    hintShowing: Boolean,
+    checkMessage: String?,
     onNotes: () -> Unit,
     onUndo: () -> Unit,
     onCheck: () -> Unit,
@@ -654,18 +660,25 @@ private fun PlayTools(
     onFill: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val notesReason = when {
+            hintShowing -> "a hint is showing"
+            askingToFix(checkMessage) -> "fix a wrong number first"
+            else -> null
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ToolButton(
                 text = if (notesOn) "Notes on" else "Notes off",
                 action = notesButtonAction(notesOn),
                 filled = notesOn,
                 enabled = notesEnabled,
+                reason = notesReason,
                 onClick = onNotes,
                 modifier = Modifier.weight(1f).height(ToolHeight),
             )
             ToolButton(
                 text = "Undo",
                 enabled = canUndo,
+                reason = "nothing to undo",
                 onClick = onUndo,
                 modifier = Modifier.weight(1f).height(ToolHeight),
             )
@@ -675,12 +688,14 @@ private fun PlayTools(
                 text = "Hint",
                 action = "Show a hint",
                 enabled = hintEnabled,
+                reason = "a hint is showing",
                 onClick = onHint,
                 modifier = Modifier.widthIn(min = 88.dp).height(ToolHeight),
             )
             ToolButton(
                 text = "Check my numbers",
                 enabled = reviewEnabled,
+                reason = "a hint is showing",
                 onClick = onCheck,
                 modifier = Modifier.weight(1f).height(ToolHeight),
                 fontSize = 18.sp,
@@ -704,6 +719,7 @@ private fun ToolButton(
     enabled: Boolean = true,
     filled: Boolean = false,
     action: String = text,
+    reason: String? = null,
     fontSize: TextUnit = 20.sp,
 ) {
     val ink = MaterialTheme.colorScheme.onBackground
@@ -717,7 +733,7 @@ private fun ToolButton(
             .background(if (filled) fill else paper)
             .border(2.dp, if (filled) fill else ink, ToolShape)
             .clickable(enabled = enabled, onClickLabel = keyClickLabel(enabled, action), onClick = onClick)
-            .semantics { contentDescription = text },
+            .semantics { contentDescription = toolDescription(text, enabled, reason) },
         contentAlignment = Alignment.Center,
     ) {
         Text(

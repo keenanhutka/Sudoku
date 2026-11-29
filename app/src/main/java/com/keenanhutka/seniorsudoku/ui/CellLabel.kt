@@ -100,6 +100,12 @@ fun cellTapAction(marked: Boolean, hintShowing: Boolean, mistakeShowing: Boolean
 /** What TalkBack calls the tap on the Notes button. The label shows the current state. */
 fun notesButtonAction(notesOn: Boolean): String = if (notesOn) "Turn notes off" else "Turn notes on"
 
+/** A dim tool keeps its name and adds why it will not take a tap. */
+internal fun toolDescription(text: String, enabled: Boolean, reason: String?): String {
+    if (enabled || reason.isNullOrEmpty()) return text
+    return "$text, $reason"
+}
+
 /** The sentence under the title after Check my numbers. */
 fun mistakeMessage(count: Int, unfinished: Boolean = false): String {
     require(count >= 0) { "A mistake count cannot be negative." }
