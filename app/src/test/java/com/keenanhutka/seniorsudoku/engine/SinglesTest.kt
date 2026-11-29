@@ -19,7 +19,7 @@ class SinglesTest {
         assertEquals(1, step?.digit)
         assertEquals(
             "Row 1, column 1 can only be a 1. " +
-                "The others are already in that row, column, or box.",
+                "Each other digit is already in that row, column, or box.",
             step?.sentence,
         )
     }

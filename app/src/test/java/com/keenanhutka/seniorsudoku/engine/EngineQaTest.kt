@@ -42,7 +42,7 @@ class EngineQaTest {
         val step = findNextSingle(Board.fromDigits(digits))
         assertEquals(
             "Row 1, column 1 can only be an 8. " +
-                "The others are already in that row, column, or box.",
+                "Each other digit is already in that row, column, or box.",
             step?.sentence,
         )
     }
@@ -52,7 +52,7 @@ class EngineQaTest {
         val sample = Board.fromText(SAMPLE)
         assertEquals(
             "Row 5, column 5 can only be a 5. " +
-                "The others are already in that row, column, or box.",
+                "Each other digit is already in that row, column, or box.",
             findNextSingle(sample)?.sentence,
         )
         checkWalk(sample, Board.fromText(SOLUTION))
@@ -180,7 +180,7 @@ class EngineQaTest {
             column = column,
             digit = digit,
             sentence = "Row $row, column $column can only be $article $digit. " +
-                "The others are already in that row, column, or box.",
+                "Each other digit is already in that row, column, or box.",
         )
     }
 
