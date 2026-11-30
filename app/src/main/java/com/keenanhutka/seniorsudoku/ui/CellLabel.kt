@@ -61,8 +61,8 @@ fun selectionLine(
         state,
         staysOffSentence(off.intersect(notes)),
         heldOffSentence(off - notes),
+        blockedNoteSentence(blockedNotes - notes),
         notesLine,
-        blockedNoteSentence(blockedNotes),
     )
     return parts.joinToString(" ")
 }

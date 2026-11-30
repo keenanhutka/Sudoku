@@ -65,6 +65,14 @@ class CellLabelTest {
             "Row 4, column 2. Already in this row, column, or box: 2, 3, and 6.",
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6, 2, 3)),
         )
+        assertEquals(
+            "Row 4, column 2. Already in this row, column, or box: 6. Notes 1, 4.",
+            selectionLine(28, 0, given = false, wrong = false, notes = setOf(4, 1), blockedNotes = setOf(6)),
+        )
+        assertEquals(
+            "Row 4, column 2. Notes 6.",
+            selectionLine(28, 0, given = false, wrong = false, notes = setOf(6), blockedNotes = setOf(6)),
+        )
         assertEquals(emptySet<Int>(), notesWhileHint(true, setOf(1, 4)))
         assertEquals(setOf(1, 4), notesWhileHint(false, setOf(1, 4)))
         assertEquals(
