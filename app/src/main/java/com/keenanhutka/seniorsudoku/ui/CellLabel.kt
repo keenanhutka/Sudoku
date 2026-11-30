@@ -93,10 +93,17 @@ internal fun staysOffSentence(numbers: Set<Int>): String? {
     return "The $names $verb off."
 }
 
-/** Why a note key is dim. The digit on the key is the one that will not add. */
+/** Names a note key that will not add, because that digit is already placed nearby. */
 internal fun blockedNoteSentence(numbers: Set<Int>): String? {
-    if (numbers.none { it in 1..9 }) return null
-    return "A dim key is already in this row, column, or box."
+    val sorted = numbers.filter { it in 1..9 }.sorted()
+    if (sorted.isEmpty()) return null
+    val names = when (sorted.size) {
+        1 -> sorted[0].toString()
+        2 -> "${sorted[0]} and ${sorted[1]}"
+        else -> sorted.dropLast(1).joinToString(", ") + ", and " + sorted.last()
+    }
+    val verb = if (sorted.size == 1) "is" else "are"
+    return "$names $verb already in this row, column, or box."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */
