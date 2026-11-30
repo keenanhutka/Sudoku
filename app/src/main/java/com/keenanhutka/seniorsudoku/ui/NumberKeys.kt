@@ -129,7 +129,7 @@ internal fun digitKeyDescription(
     if (notesOn && cellWrong && inCell) return "$digit, wrong"
     if (notesOn && !cellGiven && cellDigit != 0 && inCell) return "$digit, erase to change it."
     if (notesOn && !cellGiven && cellDigit != 0) return "$digit, erase first"
-    if (notesOn && blockedNote) return "$digit, already in this row, column, or box"
+    if (notesOn && blockedNote) return "$digit, key stays off. Already in this row, column, or box."
     return numberKeyLabel(
         digit,
         entered = if (notesOn) pencil else inCell,
