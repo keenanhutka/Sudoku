@@ -102,8 +102,10 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
         2 -> "${sorted[0]} and ${sorted[1]}"
         else -> sorted.dropLast(1).joinToString(", ") + ", and " + sorted.last()
     }
-    // "Stay off" comes first so a short window cannot end on "in this row."
-    return "Stay off: $names. Already in this row, column, or box."
+    val keys = if (sorted.size == 1) "key stays" else "keys stay"
+    val placed = if (sorted.size == 1) "That number is" else "Those numbers are"
+    // The keys are named first, so "stay off" cannot be read as the numbers leaving the board.
+    return "The $names $keys off. $placed already in this row, column, or box."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */

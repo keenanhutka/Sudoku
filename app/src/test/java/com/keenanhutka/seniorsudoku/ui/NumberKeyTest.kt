@@ -86,7 +86,7 @@ class NumberKeyTest {
         assertEquals("5, wrong", digitKeyDescription(5, notesOn = true, cellDigit = 5, cellGiven = false, cellWrong = true, pencil = false, heldOff = false))
         assertEquals("4, erase first", digitKeyDescription(4, notesOn = true, cellDigit = 5, cellGiven = false, cellWrong = true, pencil = false, heldOff = false))
         assertEquals(
-            "6, key stays off. Already in this row, column, or box.",
+            "6, key stays off. That number is already in this row, column, or box.",
             digitKeyDescription(6, notesOn = true, cellDigit = 0, cellGiven = false, cellWrong = false, pencil = false, heldOff = false, blockedNote = true),
         )
         assertEquals("Enter", numberKeyAction(notesOn = false, noted = false))

@@ -54,19 +54,19 @@ class CellLabelTest {
         )
         assertEquals("Row 4, column 2. Notes 1, 4.", selectionLine(28, 0, given = false, wrong = false, notes = setOf(4, 1)))
         assertEquals(
-            "Row 4, column 2. Stay off: 6. Already in this row, column, or box.",
+            "Row 4, column 2. The 6 key stays off. That number is already in this row, column, or box.",
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6)),
         )
         assertEquals(
-            "Row 4, column 2. Stay off: 2 and 6. Already in this row, column, or box.",
+            "Row 4, column 2. The 2 and 6 keys stay off. Those numbers are already in this row, column, or box.",
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6, 2)),
         )
         assertEquals(
-            "Row 4, column 2. Stay off: 2, 3, and 6. Already in this row, column, or box.",
+            "Row 4, column 2. The 2, 3, and 6 keys stay off. Those numbers are already in this row, column, or box.",
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6, 2, 3)),
         )
         assertEquals(
-            "Row 4, column 2. Stay off: 6. Already in this row, column, or box. Notes 1, 4.",
+            "Row 4, column 2. The 6 key stays off. That number is already in this row, column, or box. Notes 1, 4.",
             selectionLine(28, 0, given = false, wrong = false, notes = setOf(4, 1), blockedNotes = setOf(6)),
         )
         assertEquals(
