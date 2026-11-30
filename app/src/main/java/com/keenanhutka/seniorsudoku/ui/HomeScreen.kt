@@ -639,6 +639,11 @@ private fun PlayScreen(
         val screenHeight = maxHeight
         val toolRows = if (debuggable) 3 else 2
         val toolHeight = ToolHeight * toolRows + 8.dp * (toolRows - 1)
+        val blockedNotes = if (notesOn && selected != null && digit == 0 && !given) {
+            (1..9).filter { game.noteIsBlocked(selected, it) }.toSet()
+        } else {
+            emptySet()
+        }
         if (sideways) {
             Row(
                 Modifier.fillMaxSize(),
@@ -649,7 +654,7 @@ private fun PlayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, checkMessage, noticeIsError, onHome)
+                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome)
                     SudokuBoard(
                         game = game,
                         selected = selected,
@@ -687,6 +692,7 @@ private fun PlayScreen(
                         notedDigits = notesWhileHint(hintShowing, notes),
                         given = given,
                         heldOffDigits = heldDigits,
+                        blockedNotes = blockedNotes,
                         onDigit = onDigit,
                         onErase = onErase,
                         modifier = Modifier.fillMaxWidth().weight(1f),
@@ -702,7 +708,7 @@ private fun PlayScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, checkMessage, noticeIsError, onHome)
+                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome)
                 SudokuBoard(
                     game = game,
                     selected = selected,
@@ -735,6 +741,7 @@ private fun PlayScreen(
                     notedDigits = notesWhileHint(hintShowing, notes),
                     given = given,
                     heldOffDigits = heldDigits,
+                    blockedNotes = blockedNotes,
                     onDigit = onDigit,
                     onErase = onErase,
                     modifier = Modifier.fillMaxWidth(),
@@ -876,6 +883,7 @@ private fun ScreenHeader(
     wrong: Boolean,
     notes: Set<Int>,
     heldOff: Set<Int>,
+    blockedNotes: Set<Int>,
     checkMessage: String?,
     noticeIsError: Boolean,
     onHome: () -> Unit,
@@ -907,6 +915,7 @@ private fun ScreenHeader(
         wrong = wrong,
         notes = notes,
         heldOff = heldOff,
+        blockedNotes = blockedNotes,
     )
     val selectionScroll = remember(selection) { ScrollState(0) }
     val selectionMax = with(LocalDensity.current) {

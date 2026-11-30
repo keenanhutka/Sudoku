@@ -37,6 +37,7 @@ fun selectionLine(
     wrong: Boolean,
     notes: Set<Int> = emptySet(),
     heldOff: Set<Int> = emptySet(),
+    blockedNotes: Set<Int> = emptySet(),
 ): String {
     if (index == null) return "Tap a square."
     require(index in 0 until Board.CELL_COUNT) { "Cell is out of range." }
@@ -61,6 +62,7 @@ fun selectionLine(
         staysOffSentence(off.intersect(notes)),
         heldOffSentence(off - notes),
         notesLine,
+        blockedNoteSentence(blockedNotes),
     )
     return parts.joinToString(" ")
 }
@@ -89,6 +91,12 @@ internal fun staysOffSentence(numbers: Set<Int>): String? {
     }
     val verb = if (sorted.size == 1) "key stays" else "keys stay"
     return "The $names $verb off."
+}
+
+/** Why a note key is dim. The digit on the key is the one that will not add. */
+internal fun blockedNoteSentence(numbers: Set<Int>): String? {
+    if (numbers.none { it in 1..9 }) return null
+    return "A dim key is already in this row, column, or box."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */

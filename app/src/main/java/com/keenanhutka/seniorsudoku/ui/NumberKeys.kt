@@ -61,8 +61,10 @@ internal fun digitKeyEnabled(
     alreadyEntered: Boolean,
     wrong: Boolean = false,
     heldOff: Boolean = false,
+    blockedNote: Boolean = false,
 ): Boolean {
     if (!padEnabled) return false
+    if (notesOn && blockedNote) return false
     if (notesOn) return true
     if (alreadyEntered && wrong) return true
     if (heldOff) return false
@@ -117,6 +119,7 @@ internal fun digitKeyDescription(
     pencil: Boolean,
     heldOff: Boolean,
     padEnabled: Boolean = true,
+    blockedNote: Boolean = false,
 ): String {
     require(digit in 1..9) { "A digit is 1 to 9." }
     val inCell = cellDigit == digit && cellDigit != 0
@@ -126,6 +129,7 @@ internal fun digitKeyDescription(
     if (notesOn && cellWrong && inCell) return "$digit, wrong"
     if (notesOn && !cellGiven && cellDigit != 0 && inCell) return "$digit, erase to change it."
     if (notesOn && !cellGiven && cellDigit != 0) return "$digit, erase first"
+    if (notesOn && blockedNote) return "$digit, already in this row, column, or box"
     return numberKeyLabel(
         digit,
         entered = if (notesOn) pencil else inCell,
@@ -188,6 +192,7 @@ fun NumberKeys(
     notedDigits: Set<Int> = emptySet(),
     given: Boolean = false,
     heldOffDigits: Set<Int> = emptySet(),
+    blockedNotes: Set<Int> = emptySet(),
 ) {
     val height = fittedHeight(maxHeight)
     // 1 stays on the left even when the phone language is right to left.
@@ -196,9 +201,9 @@ fun NumberKeys(
             modifier,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            DigitRow(intArrayOf(1, 2, 3), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, onDigit, height)
-            DigitRow(intArrayOf(4, 5, 6), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, onDigit, height)
-            DigitRow(intArrayOf(7, 8, 9), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, onDigit, height)
+            DigitRow(intArrayOf(1, 2, 3), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, blockedNotes, onDigit, height)
+            DigitRow(intArrayOf(4, 5, 6), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, blockedNotes, onDigit, height)
+            DigitRow(intArrayOf(7, 8, 9), enabled, enteredDigit, enteredIsWrong, notesOn, notedDigits, given, heldOffDigits, blockedNotes, onDigit, height)
             WordKey(
                 text = "Erase",
                 description = eraseKeyDescription(eraseEnabled, given, enabled),
@@ -241,6 +246,7 @@ private fun DigitRow(
     notedDigits: Set<Int>,
     given: Boolean,
     heldOffDigits: Set<Int>,
+    blockedNotes: Set<Int>,
     onDigit: (Int) -> Unit,
     height: Dp,
 ) {
@@ -253,7 +259,8 @@ private fun DigitRow(
             val entered = if (notesOn) pencil else enteredDigit == digit
             val wrong = entered && enteredIsWrong && !notesOn
             val held = heldOffKey(notesOn, digit, heldOffDigits)
-            val keyOn = digitKeyEnabled(enabled, notesOn, entered && !notesOn, wrong, heldOff = held)
+            val blocked = notesOn && digit in blockedNotes
+            val keyOn = digitKeyEnabled(enabled, notesOn, entered && !notesOn, wrong, heldOff = held, blockedNote = blocked)
             val description = digitKeyDescription(
                 digit,
                 notesOn,
@@ -263,6 +270,7 @@ private fun DigitRow(
                 pencil = pencil,
                 heldOff = held && !entered,
                 padEnabled = enabled,
+                blockedNote = blocked,
             )
             DigitKey(
                 digit = digit,

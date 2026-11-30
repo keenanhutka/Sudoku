@@ -68,6 +68,19 @@ class GameTest {
     }
 
     @Test
+    fun aNoteThatIsAlreadyNearbyIsBlockedAndOneThatIsFreeIsNot() {
+        val hole = firstHole()
+        val game = Game.start(puzzle)
+        val blocked = (1..9).first { game.noteIsBlocked(hole, it) }
+        val free = freeDigit(hole)
+        assertTrue(game.noteIsBlocked(hole, blocked))
+        assertFalse(game.noteIsBlocked(hole, free))
+        val noted = game.toggleNote(hole, free)
+        assertFalse(noted.noteIsBlocked(hole, free))
+        assertTrue(noted.toggleNote(hole, blocked) === noted)
+    }
+
+    @Test
     fun togglingANoteTwiceRemovesItAndUndoRestoresIt() {
         val hole = firstHole()
         val note = freeDigit(hole)

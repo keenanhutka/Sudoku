@@ -53,6 +53,10 @@ class CellLabelTest {
             selectionLine(28, 3, given = false, wrong = false),
         )
         assertEquals("Row 4, column 2. Notes 1, 4.", selectionLine(28, 0, given = false, wrong = false, notes = setOf(4, 1)))
+        assertEquals(
+            "Row 4, column 2. A dim key is already in this row, column, or box.",
+            selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6)),
+        )
         assertEquals(emptySet<Int>(), notesWhileHint(true, setOf(1, 4)))
         assertEquals(setOf(1, 4), notesWhileHint(false, setOf(1, 4)))
         assertEquals(

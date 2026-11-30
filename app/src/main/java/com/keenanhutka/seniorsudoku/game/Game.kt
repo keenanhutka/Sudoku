@@ -77,6 +77,15 @@ class Game private constructor(
         return remember(board, nextNotes)
     }
 
+    /** A new note is refused when that digit is already in the row, column, or box. */
+    fun noteIsBlocked(index: Int, digit: Int): Boolean {
+        requireCell(index)
+        if (digit !in 1..9) return false
+        if (isGiven(index) || board[index] != 0) return false
+        if (digit in notes[index]) return false
+        return digitIsPlacedNearby(index, digit)
+    }
+
     fun undo(): Game {
         val previous = history.lastOrNull() ?: return this
         return Game(level, clues, solution, previous.board, previous.notes, history.dropLast(1))
