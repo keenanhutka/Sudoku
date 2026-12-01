@@ -104,8 +104,8 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
     }
     val keys = if (sorted.size == 1) "key stays" else "keys stay"
     val placed = if (sorted.size == 1) "That number is" else "Those numbers are"
-    // "On the board" stays true if the window cuts the line. "In this row" would not.
-    return "The $names $keys off. $placed already on the board."
+    // "Nearby" is this row, column, or box. "On the board" would sound like every square.
+    return "The $names $keys off. $placed already nearby."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */
