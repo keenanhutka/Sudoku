@@ -104,8 +104,8 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
     }
     val stay = if (sorted.size == 1) "Key stays off" else "Keys stay off"
     val placed = if (sorted.size == 1) "That number is" else "Those numbers are"
-    // "Placed" stays true if the window cuts the line. "In this row" would not.
-    return "$stay: $names. $placed already placed."
+    // Not "placed" alone. That sounds like the empty square already has the number.
+    return "$stay: $names. $placed already in this row, column, or box."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */
