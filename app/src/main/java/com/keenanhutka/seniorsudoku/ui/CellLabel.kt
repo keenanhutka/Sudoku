@@ -103,9 +103,8 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
         else -> sorted.dropLast(1).joinToString(", ") + ", and " + sorted.last()
     }
     val stay = if (sorted.size == 1) "Key stays off" else "Keys stay off"
-    val placed = if (sorted.size == 1) "That number is" else "Those numbers are"
-    // The claim comes first. "Nearby" would hide a number at the far end of the row.
-    return "$stay: $names. $placed already in this row, column, or box."
+    // The place comes before the list, so a long list cannot stop on "in this row."
+    return "$stay. In this row, column, or box: $names."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */
