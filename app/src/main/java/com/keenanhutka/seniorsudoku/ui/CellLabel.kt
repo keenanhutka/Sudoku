@@ -102,10 +102,8 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
         2 -> "${sorted[0]} and ${sorted[1]}"
         else -> sorted.dropLast(1).joinToString(", ") + ", and " + sorted.last()
     }
-    val keys = if (sorted.size == 1) "key stays" else "keys stay"
-    val placed = if (sorted.size == 1) "That number is" else "Those numbers are"
-    // "Nearby" is this row, column, or box. "On the board" would sound like every square.
-    return "The $names $keys off. $placed already nearby."
+    // The claim comes before the list. A long list must not hide "stay off."
+    return "Keys stay off: $names. Already nearby."
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */
