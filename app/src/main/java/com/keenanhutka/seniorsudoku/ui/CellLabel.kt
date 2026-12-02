@@ -103,9 +103,14 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
         else -> sorted.dropLast(1).joinToString(", ") + ", and " + sorted.last()
     }
     val stay = if (sorted.size == 1) "Key stays off" else "Keys stay off"
-    val placed = if (sorted.size == 1) "That number is" else "Those numbers are"
-    // Not "placed" alone. That sounds like the empty square already has the number.
-    return "$stay: $names. $placed already in this row, column, or box."
+    // One number can take the full sentence. A long list needs a shorter one, so it
+    // cannot stop on "in this row" and hide the column and the box.
+    val where = if (sorted.size == 1) {
+        "That number is already in this row, column, or box."
+    } else {
+        "Each is in the row, column, or box."
+    }
+    return "$stay: $names. $where"
 }
 
 /** What TalkBack calls the tap. A second tap removes the mark. It does not erase the number. */
