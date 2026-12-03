@@ -95,6 +95,17 @@ internal fun releaseHeldOff(held: Pair<Int, Set<Int>>?, next: Int?): Pair<Int, S
     return null
 }
 
+/** Typing the number a hint names ends that block. Erase must not bring it back. */
+internal fun dropHeldDigit(
+    held: Pair<Int, Set<Int>>?,
+    cell: Int,
+    digit: Int,
+): Pair<Int, Set<Int>>? {
+    if (held == null || held.first != cell || digit !in held.second) return held
+    val left = held.second - digit
+    return if (left.isEmpty()) null else held.first to left
+}
+
 /** A hint that names a number for this square lets that key type it. */
 internal fun activeHeldNumbers(
     held: Pair<Int, Set<Int>>?,
@@ -457,12 +468,14 @@ fun HomeScreen() {
             game = next
             dismissBlockedNote()
         } else {
-            val blocked = activeHeldNumbers(heldOff, index, if (hintShowing) hintedDigit else 0)
+            val teaching = if (hintShowing) hintedDigit else 0
+            val blocked = activeHeldNumbers(heldOff, index, teaching)
             if (heldOffDigit(number, index, playing.board[index], index, blocked)) {
                 return@onDigit
             }
             val next = playing.enterDigit(index, number)
             if (next === playing) return@onDigit
+            if (number == teaching) heldOff = dropHeldDigit(heldOff, index, number)
             afterNumberChange(next)
         }
     }
