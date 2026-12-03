@@ -58,11 +58,11 @@ class CellLabelTest {
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6)),
         )
         assertEquals(
-            "Row 4, column 2. Keys stay off: 2 and 6. Each number is in row, column, or box.",
+            "Row 4, column 2. Keys stay off: 2 and 6. Each number is in the row, column, or box.",
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6, 2)),
         )
         assertEquals(
-            "Row 4, column 2. Keys stay off: 2, 3, and 6. Each number is in row, column, or box.",
+            "Row 4, column 2. Keys stay off: 2, 3, and 6. Each number is in the row, column, or box.",
             selectionLine(28, 0, given = false, wrong = false, blockedNotes = setOf(6, 2, 3)),
         )
         assertEquals(

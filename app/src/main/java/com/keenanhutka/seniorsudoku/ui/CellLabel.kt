@@ -108,8 +108,8 @@ internal fun blockedNoteSentence(numbers: Set<Int>): String? {
     val where = if (sorted.size == 1) {
         "That number is already in this row, column, or box."
     } else {
-        // "Each" alone can mean each key. This still fits after eight names.
-        "Each number is in row, column, or box."
+        // "Each" alone can mean each key. "The" is the row just named, not any row.
+        "Each number is in the row, column, or box."
     }
     return "$stay: $names. $where"
 }
