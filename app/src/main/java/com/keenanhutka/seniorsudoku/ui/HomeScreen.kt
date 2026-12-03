@@ -95,6 +95,16 @@ internal fun releaseHeldOff(held: Pair<Int, Set<Int>>?, next: Int?): Pair<Int, S
     return null
 }
 
+/** A hint that names a number for this square lets that key type it. */
+internal fun activeHeldNumbers(
+    held: Pair<Int, Set<Int>>?,
+    cell: Int?,
+    hintDigit: Int,
+): Set<Int> {
+    if (held == null || cell == null || cell != held.first) return emptySet()
+    return if (hintDigit in 1..9) held.second - hintDigit else held.second
+}
+
 /** Undo clears a block only for the number that came back. */
 internal fun heldOffAfterUndo(held: Pair<Int, Set<Int>>?, restoredDigit: Int): Pair<Int, Set<Int>>? {
     if (held == null || restoredDigit == 0 || restoredDigit !in held.second) return held
@@ -279,6 +289,7 @@ fun HomeScreen() {
     var noHintAside by remember { mutableStateOf<String?>(null) }
     var noticeIsError by remember { mutableStateOf(false) }
     var hintShowing by remember { mutableStateOf(false) }
+    var hintedDigit by remember { mutableStateOf(0) }
     var homeNotice by remember { mutableStateOf<String?>(null) }
     var confirmLeave by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
@@ -297,7 +308,8 @@ fun HomeScreen() {
         digit != 0,
         notesWhileHint(hintShowing, notes).isNotEmpty(),
     )
-    val heldDigits = heldOff?.let { (cell, numbers) -> if (cell == selected) numbers else emptySet() } ?: emptySet()
+    val teachingDigit = if (hintShowing) hintedDigit else 0
+    val heldDigits = activeHeldNumbers(heldOff, selected, teachingDigit)
 
     fun clearNotice() {
         checkMessage = null
@@ -445,8 +457,8 @@ fun HomeScreen() {
             game = next
             dismissBlockedNote()
         } else {
-            val held = heldOff
-            if (held != null && heldOffDigit(number, index, playing.board[index], held.first, held.second)) {
+            val blocked = activeHeldNumbers(heldOff, index, if (hintShowing) hintedDigit else 0)
+            if (heldOffDigit(number, index, playing.board[index], index, blocked)) {
                 return@onDigit
             }
             val next = playing.enterDigit(index, number)
@@ -498,6 +510,7 @@ fun HomeScreen() {
         noHintAside = null
         noticeIsError = result is HintResult.MistakeFound
         hintShowing = result is HintResult.Single
+        hintedDigit = if (result is HintResult.Single) result.step.digit else hintedDigit
         val index = hintIndex(result)
         if (index != null) {
             heldOff = releaseHeldOff(heldOff, index)
