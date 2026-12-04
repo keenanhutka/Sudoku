@@ -62,14 +62,25 @@ internal fun digitKeyEnabled(
     wrong: Boolean = false,
     heldOff: Boolean = false,
     blockedNote: Boolean = false,
+    needsErase: Boolean = false,
 ): Boolean {
     if (!padEnabled) return false
     if (notesOn && blockedNote) return false
     if (notesOn) return true
     if (alreadyEntered && wrong) return true
     if (heldOff) return false
+    if (needsErase) return false
     return !alreadyEntered
 }
+
+/** Another number cannot replace a correct one. Erase has to clear it first. */
+internal fun eraseFirstKey(
+    notesOn: Boolean,
+    given: Boolean,
+    cellDigit: Int,
+    cellWrong: Boolean,
+    digit: Int,
+): Boolean = !notesOn && !given && cellDigit != 0 && !cellWrong && cellDigit != digit
 
 /** The removed numbers stay off, except while Notes is writing pencil marks. */
 internal fun heldOffKey(notesOn: Boolean, digit: Int, heldDigits: Set<Int>): Boolean {
@@ -138,7 +149,7 @@ internal fun digitKeyDescription(
         given = cellGiven && inCell,
         heldOff = heldOff,
         pencil = pencil,
-        needsErase = !notesOn && !cellGiven && cellDigit != 0 && !cellWrong && !inCell,
+        needsErase = eraseFirstKey(notesOn, cellGiven, cellDigit, cellWrong, digit),
     )
 }
 internal fun numberKeyAction(notesOn: Boolean, noted: Boolean, wrong: Boolean = false): String = when {
@@ -260,7 +271,16 @@ private fun DigitRow(
             val wrong = entered && enteredIsWrong && !notesOn
             val held = heldOffKey(notesOn, digit, heldOffDigits)
             val blocked = notesOn && digit in blockedNotes
-            val keyOn = digitKeyEnabled(enabled, notesOn, entered && !notesOn, wrong, heldOff = held, blockedNote = blocked)
+            val eraseFirst = eraseFirstKey(notesOn, given, enteredDigit, enteredIsWrong, digit)
+            val keyOn = digitKeyEnabled(
+                enabled,
+                notesOn,
+                entered && !notesOn,
+                wrong,
+                heldOff = held,
+                blockedNote = blocked,
+                needsErase = eraseFirst,
+            )
             val description = digitKeyDescription(
                 digit,
                 notesOn,
