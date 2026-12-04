@@ -1,6 +1,7 @@
 package com.keenanhutka.seniorsudoku.ui
 
 import android.content.pm.ApplicationInfo
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,6 +62,7 @@ import com.keenanhutka.seniorsudoku.engine.todayPuzzleDate
 import com.keenanhutka.seniorsudoku.game.Game
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -290,6 +292,22 @@ internal enum class HomeChoice(val label: String, val action: String, val level:
 internal fun playTitle(level: Level, today: Boolean): String =
     if (today) HomeChoice.Today.label else level.name
 
+/** What the phone's Back button does. An unfinished puzzle is not thrown away. */
+internal enum class SystemBack { LeaveTheApp, AskToLeave, Stay, GoHome, StopMaking }
+
+internal fun systemBack(
+    making: Boolean,
+    askingToLeave: Boolean,
+    puzzleOnScreen: Boolean,
+    finished: Boolean,
+): SystemBack = when {
+    askingToLeave -> SystemBack.Stay
+    making -> SystemBack.StopMaking
+    finished -> SystemBack.GoHome
+    puzzleOnScreen -> SystemBack.AskToLeave
+    else -> SystemBack.LeaveTheApp
+}
+
 /** The opening screen. Pick a puzzle, then tap a square and a number. */
 @Composable
 fun HomeScreen() {
@@ -307,6 +325,8 @@ fun HomeScreen() {
     var homeNotice by remember { mutableStateOf<String?>(null) }
     var confirmLeave by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
+    var loadId by remember { mutableStateOf(0) }
+    var loadJob by remember { mutableStateOf<Job?>(null) }
     var heldOff by remember { mutableStateOf<Pair<Int, Set<Int>>?>(null) }
     val scope = rememberCoroutineScope()
     val debuggable = isDebuggable()
@@ -351,10 +371,12 @@ fun HomeScreen() {
 
     fun openPuzzle(level: Level, daily: Boolean) {
         if (loading) return
+        val id = loadId + 1
+        loadId = id
         loading = true
         page = Page.Loading
         homeNotice = null
-        scope.launch {
+        loadJob = scope.launch {
             val puzzle = try {
                 withContext(Dispatchers.Default) {
                     if (daily) dailyPuzzle(todayPuzzleDate()) else newPuzzle(level)
@@ -362,11 +384,13 @@ fun HomeScreen() {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: IllegalStateException) {
+                if (loadId != id) return@launch
                 homeNotice = CouldNotMake
                 loading = false
                 page = Page.Home
                 return@launch
             }
+            if (loadId != id) return@launch
             game = Game.start(puzzle)
             today = daily
             selected = null
@@ -378,6 +402,14 @@ fun HomeScreen() {
             loading = false
             page = Page.Play
         }
+    }
+
+    fun stopMaking() {
+        loadId += 1
+        loadJob?.cancel()
+        loadJob = null
+        loading = false
+        page = Page.Home
     }
 
     fun returnHome() {
@@ -543,6 +575,21 @@ fun HomeScreen() {
         }
     }
 
+    val back = systemBack(
+        making = loading || page == Page.Loading,
+        askingToLeave = confirmLeave,
+        puzzleOnScreen = page != Page.Home && game != null,
+        finished = page != Page.Home && game?.isComplete() == true,
+    )
+    BackHandler(enabled = back != SystemBack.LeaveTheApp) {
+        when (back) {
+            SystemBack.LeaveTheApp -> Unit
+            SystemBack.AskToLeave -> confirmLeave = true
+            SystemBack.Stay -> confirmLeave = false
+            SystemBack.GoHome -> returnHome()
+            SystemBack.StopMaking -> stopMaking()
+        }
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val current = game
         when {
