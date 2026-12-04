@@ -213,8 +213,11 @@ internal fun keepTeachingHint(
 internal fun warningAfterLeavingHint(clearHint: Boolean, leftCellWrong: Boolean): Boolean =
     clearHint && leftCellWrong
 
-internal fun notesLocked(message: String?, hintShowing: Boolean): Boolean =
-    hintShowing || askingToFix(message)
+internal fun notesLocked(
+    message: String?,
+    hintShowing: Boolean,
+    covered: String? = null,
+): Boolean = hintShowing || mistakeOnScreen(message, covered)
 
 /**
  * The teaching hint did not stay, and a wrong number is on the board.
@@ -608,7 +611,7 @@ fun HomeScreen() {
                     }
                 },
                 onNotes = {
-                    if (!notesLocked(checkMessage, hintShowing)) {
+                    if (!notesLocked(checkMessage, hintShowing, noHintAside)) {
                         notesOn = !notesOn
                         dismissBlockedNote()
                     }
@@ -696,7 +699,7 @@ private fun PlayScreen(
                 ) {
                     PlayTools(
                         notesOn = notesOn,
-                        notesEnabled = !notesLocked(checkMessage, hintShowing),
+                        notesEnabled = !notesLocked(checkMessage, hintShowing, savedNoHint),
                         reviewEnabled = !hintShowing,
                         canUndo = canUndo,
                         debuggable = debuggable,
@@ -745,7 +748,7 @@ private fun PlayScreen(
                 )
                 PlayTools(
                     notesOn = notesOn,
-                    notesEnabled = !notesLocked(checkMessage, hintShowing),
+                    notesEnabled = !notesLocked(checkMessage, hintShowing, savedNoHint),
                     reviewEnabled = !hintShowing,
                     canUndo = canUndo,
                     debuggable = debuggable,
@@ -797,7 +800,7 @@ private fun PlayTools(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val notesReason = when {
             hintShowing -> "a hint is showing"
-            askingToFix(checkMessage) -> "fix a wrong number first"
+            mistakeOnScreen(checkMessage, savedNoHint) -> "fix a wrong number first"
             else -> null
         }
         val hintReason = hintToolReason(hintShowing, checkMessage, savedNoHint)
