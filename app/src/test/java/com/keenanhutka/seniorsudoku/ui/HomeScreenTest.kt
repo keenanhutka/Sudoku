@@ -31,6 +31,8 @@ class HomeScreenTest {
         assertEquals(SystemBack.Stay, systemBack(making = false, askingToLeave = true, puzzleOnScreen = true, finished = false))
         assertEquals(SystemBack.GoHome, systemBack(making = false, askingToLeave = false, puzzleOnScreen = true, finished = true))
         assertEquals(SystemBack.StopMaking, systemBack(making = true, askingToLeave = false, puzzleOnScreen = true, finished = true))
+        assertTrue(stopMakingReturnsHome(finishedGame = false))
+        assertFalse(stopMakingReturnsHome(finishedGame = true))
         assertEquals("Undo", toolDescription("Undo", enabled = true, reason = "nothing to undo"))
         assertEquals("Undo, nothing to undo", toolDescription("Undo", enabled = false, reason = "nothing to undo"))
         assertEquals("Hint, a hint is showing", toolDescription("Hint", enabled = false, reason = "a hint is showing"))

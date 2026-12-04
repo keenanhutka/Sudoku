@@ -295,6 +295,9 @@ internal fun playTitle(level: Level, today: Boolean): String =
 /** What the phone's Back button does. An unfinished puzzle is not thrown away. */
 internal enum class SystemBack { LeaveTheApp, AskToLeave, Stay, GoHome, StopMaking }
 
+/** Back while a puzzle is being made. Well done stays up if Next was cancelled. */
+internal fun stopMakingReturnsHome(finishedGame: Boolean): Boolean = !finishedGame
+
 internal fun systemBack(
     making: Boolean,
     askingToLeave: Boolean,
@@ -409,7 +412,8 @@ fun HomeScreen() {
         loadJob?.cancel()
         loadJob = null
         loading = false
-        page = Page.Home
+        confirmLeave = false
+        page = if (stopMakingReturnsHome(game?.isComplete() == true)) Page.Home else Page.Play
     }
 
     fun returnHome() {
