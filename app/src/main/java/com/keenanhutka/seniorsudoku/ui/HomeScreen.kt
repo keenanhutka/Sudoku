@@ -295,8 +295,9 @@ internal fun playTitle(level: Level, today: Boolean): String =
 /** What the phone's Back button does. An unfinished puzzle is not thrown away. */
 internal enum class SystemBack { LeaveTheApp, AskToLeave, Stay, GoHome, StopMaking }
 
-/** Back while a puzzle is being made. Well done stays up if Next was cancelled. */
-internal fun stopMakingReturnsHome(finishedGame: Boolean): Boolean = !finishedGame
+/** Back while a puzzle is being made. Only a cancelled Next returns to Well done. */
+internal fun stopMakingReturnsHome(fromWellDone: Boolean, finishedGame: Boolean): Boolean =
+    !(fromWellDone && finishedGame)
 
 internal fun systemBack(
     making: Boolean,
@@ -330,6 +331,7 @@ fun HomeScreen() {
     var loading by remember { mutableStateOf(false) }
     var loadId by remember { mutableStateOf(0) }
     var loadJob by remember { mutableStateOf<Job?>(null) }
+    var makingFromWellDone by remember { mutableStateOf(false) }
     var heldOff by remember { mutableStateOf<Pair<Int, Set<Int>>?>(null) }
     val scope = rememberCoroutineScope()
     val debuggable = isDebuggable()
@@ -374,8 +376,10 @@ fun HomeScreen() {
 
     fun openPuzzle(level: Level, daily: Boolean) {
         if (loading) return
+        val fromWellDone = page != Page.Home && game?.isComplete() == true
         val id = loadId + 1
         loadId = id
+        makingFromWellDone = fromWellDone
         loading = true
         page = Page.Loading
         homeNotice = null
@@ -388,12 +392,14 @@ fun HomeScreen() {
                 throw error
             } catch (error: IllegalStateException) {
                 if (loadId != id) return@launch
+                makingFromWellDone = false
                 homeNotice = CouldNotMake
                 loading = false
                 page = Page.Home
                 return@launch
             }
             if (loadId != id) return@launch
+            makingFromWellDone = false
             game = Game.start(puzzle)
             today = daily
             selected = null
@@ -413,12 +419,15 @@ fun HomeScreen() {
         loadJob = null
         loading = false
         confirmLeave = false
-        page = if (stopMakingReturnsHome(game?.isComplete() == true)) Page.Home else Page.Play
+        val restoreWellDone = !stopMakingReturnsHome(makingFromWellDone, game?.isComplete() == true)
+        makingFromWellDone = false
+        page = if (restoreWellDone) Page.Play else Page.Home
     }
 
     fun returnHome() {
         confirmLeave = false
         page = Page.Home
+        game = null
         today = false
         selected = null
         notesOn = false
