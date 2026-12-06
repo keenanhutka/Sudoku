@@ -310,6 +310,12 @@ internal fun headerLineBudget(
     return selection to notice
 }
 
+/** The width the title shares with Home. Sideways, that is only the left half. */
+internal fun titleSpanPx(screenPx: Int, sideways: Boolean, keysPx: Int, columnGapPx: Int): Int {
+    if (!sideways) return screenPx.coerceAtLeast(0)
+    return (screenPx - keysPx - columnGapPx).coerceAtLeast(0)
+}
+
 /** How wide a title is, in pixels. A little wide, so a wrap is not missed. */
 internal fun titleWidthPx(characters: Int, fontPx: Int): Int {
     if (characters <= 0 || fontPx <= 0) return 0
@@ -805,7 +811,15 @@ private fun PlayScreen(
         val homeButtonWidth = with(density) {
             homeButtonWidthPx(homeFontPx, 96.dp.roundToPx(), 8.dp.roundToPx())
         }
-        val titleRoom = with(density) { (screenWidth.toPx() - 8.dp.toPx()).toInt() - homeButtonWidth }
+        val keysColumnPx = with(density) { minOf(screenWidth * 0.42f, 340.dp).roundToPx() }
+        val columnGapPx = with(density) { 8.dp.roundToPx() }
+        val titleSpan = titleSpanPx(
+            with(density) { screenWidth.roundToPx() },
+            sideways,
+            keysColumnPx,
+            columnGapPx,
+        )
+        val titleRoom = titleSpan - columnGapPx - homeButtonWidth
         val titleLinePx = with(density) {
             val line = MaterialTheme.typography.headlineMedium.lineHeight
             if (line == TextUnit.Unspecified) 36.sp.toPx() else line.toPx()

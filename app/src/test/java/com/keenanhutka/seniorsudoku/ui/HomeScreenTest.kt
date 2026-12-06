@@ -180,6 +180,8 @@ class HomeScreenTest {
         assertEquals(1, titleLineCount(titleWidthPx = 80, roomPx = 200))
         assertEquals(2, titleLineCount(titleWidthPx = 400, roomPx = 200))
         assertEquals(2, titleLineCount(titleWidthPx = 40, roomPx = 0))
+        assertEquals(800, titleSpanPx(screenPx = 800, sideways = false, keysPx = 336, columnGapPx = 8))
+        assertEquals(456, titleSpanPx(screenPx = 800, sideways = true, keysPx = 336, columnGapPx = 8))
         assertEquals(2, titleLineCount(titleWidthPx("Today's puzzle".length, 56), roomPx = 250))
         assertEquals(1, titleLineCount(titleWidthPx("Hard".length, 28), roomPx = 200))
         assertEquals(56, homeRowHeight(buttonPx = 56, titleLinePx = 36, titleLines = 1))
