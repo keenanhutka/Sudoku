@@ -1140,13 +1140,15 @@ private fun LeavePuzzle(onStay: () -> Unit, onLeave: () -> Unit) {
 
 @Composable
 private fun WellDone(onNext: () -> Unit, onDone: () -> Unit) {
+    val buttonHeight = homeButtonHeight()
     Column(
         Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             text = "Well done",
@@ -1162,12 +1164,12 @@ private fun WellDone(onNext: () -> Unit, onDone: () -> Unit) {
         ToolButton(
             text = "Next puzzle",
             onClick = onNext,
-            modifier = Modifier.fillMaxWidth().height(ToolHeight),
+            modifier = Modifier.fillMaxWidth().height(buttonHeight),
         )
         ToolButton(
             text = "Done",
             onClick = onDone,
-            modifier = Modifier.fillMaxWidth().height(ToolHeight),
+            modifier = Modifier.fillMaxWidth().height(buttonHeight),
         )
     }
 }
