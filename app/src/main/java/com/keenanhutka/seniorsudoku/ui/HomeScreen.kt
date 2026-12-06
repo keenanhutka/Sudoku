@@ -1139,7 +1139,7 @@ private fun ToolButton(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp).clearAndSetSemantics {},
             color = if (filled) onFill else ink,
             fontSize = fontSize,
-            lineHeight = TextUnit.Unspecified,
+            lineHeight = fontSize,
             letterSpacing = 0.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
