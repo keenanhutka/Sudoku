@@ -310,6 +310,31 @@ internal fun headerLineBudget(
     return selection to notice
 }
 
+/** How wide a title is, in pixels. A little wide, so a wrap is not missed. */
+internal fun titleWidthPx(characters: Int, fontPx: Int): Int {
+    if (characters <= 0 || fontPx <= 0) return 0
+    return characters * fontPx * 11 / 20
+}
+
+/** Home is four letters, and never narrower than its smallest tap size. */
+internal fun homeButtonWidthPx(fontPx: Int, minPx: Int, paddingPx: Int): Int {
+    val text = if (fontPx > 0) 4 * fontPx * 3 / 5 else 0
+    return maxOf(minPx, text + paddingPx)
+}
+
+/** A title that does not fit beside Home uses the second line it is allowed. */
+internal fun titleLineCount(titleWidthPx: Int, roomPx: Int): Int {
+    if (roomPx <= 0) return 2
+    return if (titleWidthPx > roomPx) 2 else 1
+}
+
+/** The top row is as tall as Home, or as tall as the title when that wraps. */
+internal fun homeRowHeight(buttonPx: Int, titleLinePx: Int, titleLines: Int): Int {
+    val lines = titleLines.coerceIn(1, 2)
+    val text = if (titleLinePx > 0) titleLinePx * lines else 0
+    return maxOf(buttonPx, text)
+}
+
 private enum class Page { Home, Loading, Play }
 
 /** A choice on the home screen. Today's puzzle is the same puzzle all day. */
@@ -771,7 +796,25 @@ private fun PlayScreen(
             val line = MaterialTheme.typography.titleLarge.lineHeight
             if (line == TextUnit.Unspecified) 28.sp.toPx() else line.toPx()
         }.toInt().coerceAtLeast(1)
-        val homePx = with(density) { homeButtonHeight().roundToPx() }
+        val homeButtonPx = with(density) { homeButtonHeight().roundToPx() }
+        val titleFontPx = with(density) {
+            val size = MaterialTheme.typography.headlineMedium.fontSize
+            if (size == TextUnit.Unspecified) 28.sp.toPx() else size.toPx()
+        }.toInt().coerceAtLeast(1)
+        val homeFontPx = with(density) { 20.sp.toPx() }.toInt()
+        val homeButtonWidth = with(density) {
+            homeButtonWidthPx(homeFontPx, 96.dp.roundToPx(), 8.dp.roundToPx())
+        }
+        val titleRoom = with(density) { (screenWidth.toPx() - 8.dp.toPx()).toInt() - homeButtonWidth }
+        val titleLinePx = with(density) {
+            val line = MaterialTheme.typography.headlineMedium.lineHeight
+            if (line == TextUnit.Unspecified) 36.sp.toPx() else line.toPx()
+        }.toInt().coerceAtLeast(1)
+        val homePx = homeRowHeight(
+            homeButtonPx,
+            titleLinePx,
+            titleLineCount(titleWidthPx(title.length, titleFontPx), titleRoom),
+        )
         val gapPx = with(density) { 8.dp.roundToPx() }
         val toolPx = with(density) { toolHeight.roundToPx() }
         val keyFloorPx = with(density) { (48.dp * 4 + 8.dp * 3).roundToPx() }

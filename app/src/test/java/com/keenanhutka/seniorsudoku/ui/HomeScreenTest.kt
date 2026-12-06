@@ -177,5 +177,12 @@ class HomeScreenTest {
         assertEquals(2 to 2, headerLineBudget(800, 56, 28, 376, 240, noticeShowing = true))
         assertEquals(3 to 0, headerLineBudget(800, 56, 28, 376, 240, noticeShowing = false))
         assertEquals(1 to 1, headerLineBudget(500, 56, 28, 376, 240, noticeShowing = true))
+        assertEquals(1, titleLineCount(titleWidthPx = 80, roomPx = 200))
+        assertEquals(2, titleLineCount(titleWidthPx = 400, roomPx = 200))
+        assertEquals(2, titleLineCount(titleWidthPx = 40, roomPx = 0))
+        assertEquals(2, titleLineCount(titleWidthPx("Today's puzzle".length, 56), roomPx = 250))
+        assertEquals(1, titleLineCount(titleWidthPx("Hard".length, 28), roomPx = 200))
+        assertEquals(56, homeRowHeight(buttonPx = 56, titleLinePx = 36, titleLines = 1))
+        assertEquals(72, homeRowHeight(buttonPx = 56, titleLinePx = 36, titleLines = 2))
     }
 }
