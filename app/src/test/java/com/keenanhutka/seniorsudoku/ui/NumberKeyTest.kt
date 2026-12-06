@@ -112,5 +112,8 @@ class NumberKeyTest {
         assertEquals(56, fittedKeyHeight(preferredPx = 56, spacePx = 800, gapPx = 8))
         assertEquals(40, fittedKeyHeight(preferredPx = 56, spacePx = 184, gapPx = 8))
         assertEquals(1, fittedKeyHeight(preferredPx = 56, spacePx = 10, gapPx = 8))
+        assertEquals(56, keySizePx(digitPx = 32, paddingPx = 24, floorPx = 56))
+        assertEquals(88, keySizePx(digitPx = 64, paddingPx = 24, floorPx = 56))
+        assertEquals(248, keyStackPx(keyPx = 56, rows = 4, gapPx = 8))
     }
 }

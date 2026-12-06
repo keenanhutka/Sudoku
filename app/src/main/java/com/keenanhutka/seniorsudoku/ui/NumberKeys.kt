@@ -172,6 +172,21 @@ private const val KEY_ROWS = 4
 
 /**
  * How tall one key is, in pixels.
+ * Tall enough for the digit. A shorter key would cut the number off.
+ */
+internal fun keySizePx(digitPx: Int, paddingPx: Int, floorPx: Int): Int {
+    val needed = digitPx.coerceAtLeast(0) + paddingPx.coerceAtLeast(0)
+    return max(needed, floorPx).coerceAtLeast(1)
+}
+
+/** How tall the stack of keys is, including the gaps between them. */
+internal fun keyStackPx(keyPx: Int, rows: Int, gapPx: Int): Int {
+    if (rows <= 0 || keyPx <= 0) return 0
+    return keyPx * rows + gapPx.coerceAtLeast(0) * (rows - 1)
+}
+
+/**
+ * How tall one key is, in pixels.
  * A short screen shrinks the keys so they cannot push the grid off.
  */
 internal fun fittedKeyHeight(preferredPx: Int, spacePx: Int, gapPx: Int): Int {
@@ -238,13 +253,19 @@ private fun fittedHeight(maxHeight: Dp?): Dp {
     return with(density) { px.toDp() }
 }
 
+/** Tall enough for the digit at the current text size. */
+@Composable
+internal fun preferredKeyPx(): Int {
+    val density = LocalDensity.current
+    return with(density) {
+        keySizePx(DigitText.roundToPx(), 24.dp.roundToPx(), 56.dp.roundToPx())
+    }
+}
+
 /** Tall enough for the digit, and taller when the system text size is turned up. */
 @Composable
 private fun keyHeight(): Dp {
-    val density = LocalDensity.current
-    val needed = with(density) { DigitText.toPx() + 24.dp.toPx() }
-    val floor = with(density) { 56.dp.toPx() }
-    return with(density) { max(needed, floor).toDp() }
+    return with(LocalDensity.current) { preferredKeyPx().toDp() }
 }
 
 @Composable
