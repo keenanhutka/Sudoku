@@ -313,6 +313,9 @@ internal fun headerLineBudget(
 /** The screen scrolls when the grid would otherwise be squeezed below a tap. */
 internal fun gridNeedsScroll(screenPx: Int, usedPx: Int): Boolean = usedPx > screenPx
 
+/** Sideways, the number keys scroll instead of shrinking below a tap. */
+internal fun keysNeedScroll(roomPx: Int, floorPx: Int): Boolean = roomPx < floorPx
+
 /** While the screen scrolls, the whole grid stays on it. It is not taller than the screen. */
 internal fun scrollBoardPx(minPx: Int, screenPx: Int): Int {
     val screen = screenPx.coerceAtLeast(0)
@@ -871,12 +874,14 @@ private fun PlayScreen(
         )
         val sideHeader = homePx + linePx * sideSelection + linePx * sideNotice
         val scrollSide = gridNeedsScroll(screenPx, sideHeader + sideGaps + sideBoardMinPx)
+        val scrollKeys = keysNeedScroll(screenPx - toolPx - gapPx, keyFloorPx)
         val scrollPlay = gridNeedsScroll(
             screenPx,
             portraitHeader + toolPx + portraitGaps + boardMinPx + keyFloorPx,
         )
         val portraitScroll = rememberScrollState()
         val sideScroll = rememberScrollState()
+        val keyScroll = rememberScrollState()
         if (sideways) {
             Row(
                 Modifier.fillMaxSize(),
@@ -905,7 +910,10 @@ private fun PlayScreen(
                     )
                 }
                 Column(
-                    Modifier.width(minOf(screenWidth * 0.42f, 340.dp)).fillMaxHeight(),
+                    Modifier
+                        .width(minOf(screenWidth * 0.42f, 340.dp))
+                        .fillMaxHeight()
+                        .then(if (scrollKeys) Modifier.verticalScroll(keyScroll) else Modifier),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PlayTools(
@@ -935,8 +943,12 @@ private fun PlayScreen(
                         blockedNotes = blockedNotes,
                         onDigit = onDigit,
                         onErase = onErase,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        maxHeight = (screenHeight - toolHeight - 8.dp).coerceAtLeast(48.dp),
+                        modifier = if (scrollKeys) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().weight(1f),
+                        maxHeight = if (scrollKeys) {
+                            with(density) { keyFloorPx.toDp() }
+                        } else {
+                            (screenHeight - toolHeight - 8.dp).coerceAtLeast(48.dp)
+                        },
                     )
                 }
             }

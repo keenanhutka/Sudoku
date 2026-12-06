@@ -184,6 +184,8 @@ class HomeScreenTest {
         assertEquals(456, titleSpanPx(screenPx = 800, sideways = true, keysPx = 336, columnGapPx = 8))
         assertFalse(gridNeedsScroll(screenPx = 800, usedPx = 800))
         assertTrue(gridNeedsScroll(screenPx = 700, usedPx = 872))
+        assertFalse(keysNeedScroll(roomPx = 216, floorPx = 216))
+        assertTrue(keysNeedScroll(roomPx = 160, floorPx = 216))
         assertEquals(240, scrollBoardPx(minPx = 240, screenPx = 800))
         assertEquals(180, scrollBoardPx(minPx = 240, screenPx = 180))
         assertEquals(2, titleLineCount(titleWidthPx("Today's puzzle".length, 56), roomPx = 250))
