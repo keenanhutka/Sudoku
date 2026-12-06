@@ -310,6 +310,9 @@ internal fun headerLineBudget(
     return selection to notice
 }
 
+/** The screen scrolls when the grid would otherwise be squeezed below a tap. */
+internal fun gridNeedsScroll(screenPx: Int, usedPx: Int): Boolean = usedPx > screenPx
+
 /** The width the title shares with Home. Sideways, that is only the left half. */
 internal fun titleSpanPx(screenPx: Int, sideways: Boolean, keysPx: Int, columnGapPx: Int): Int {
     if (!sideways) return screenPx.coerceAtLeast(0)
@@ -849,21 +852,34 @@ private fun PlayScreen(
                 .coerceAtLeast(keyFloorPx)
                 .toDp()
         }
+        val sideBoardMinPx = with(density) { 200.dp.roundToPx() }
+        val sideGaps = gapPx * (if (noticeShowing) 3 else 2)
         val (sideSelection, sideNotice) = headerLineBudget(
             screenPx = screenPx,
             homePx = homePx,
             linePx = linePx,
-            otherPx = gapPx * (if (noticeShowing) 3 else 2),
-            boardMinPx = with(density) { 200.dp.roundToPx() },
+            otherPx = sideGaps,
+            boardMinPx = sideBoardMinPx,
             noticeShowing = noticeShowing,
         )
+        val sideHeader = homePx + linePx * sideSelection + linePx * sideNotice
+        val scrollSide = gridNeedsScroll(screenPx, sideHeader + sideGaps + sideBoardMinPx)
+        val scrollPlay = gridNeedsScroll(
+            screenPx,
+            portraitHeader + toolPx + portraitGaps + boardMinPx + keyFloorPx,
+        )
+        val portraitScroll = rememberScrollState()
+        val sideScroll = rememberScrollState()
         if (sideways) {
             Row(
                 Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(
-                    Modifier.weight(1f).fillMaxHeight(),
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .then(if (scrollSide) Modifier.verticalScroll(sideScroll) else Modifier),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -874,7 +890,11 @@ private fun PlayScreen(
                         onSelect = onSelect,
                         hintShowing = hintShowing,
                         mistakeShowing = mistakeOnScreen(checkMessage, savedNoHint),
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        modifier = if (scrollSide) {
+                            Modifier.fillMaxWidth().height(with(density) { maxOf(sideBoardMinPx, titleSpan).toDp() })
+                        } else {
+                            Modifier.weight(1f).fillMaxWidth()
+                        },
                     )
                 }
                 Column(
@@ -915,7 +935,9 @@ private fun PlayScreen(
             }
         } else {
             Column(
-                Modifier.fillMaxSize(),
+                Modifier
+                    .fillMaxSize()
+                    .then(if (scrollPlay) Modifier.verticalScroll(portraitScroll) else Modifier),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -926,7 +948,12 @@ private fun PlayScreen(
                     onSelect = onSelect,
                     hintShowing = hintShowing,
                     mistakeShowing = mistakeOnScreen(checkMessage, savedNoHint),
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = if (scrollPlay) {
+                        val side = with(density) { maxOf(boardMinPx, screenWidth.roundToPx()).toDp() }
+                        Modifier.fillMaxWidth().height(side)
+                    } else {
+                        Modifier.weight(1f).fillMaxWidth()
+                    },
                 )
                 PlayTools(
                     notesOn = notesOn,
