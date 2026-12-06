@@ -173,5 +173,9 @@ class HomeScreenTest {
         assertEquals(70f, noticeHeight(linePx = 70f, capPx = 56f), 0f)
         val large = 28f * 1.3f * 1.5f
         assertEquals(large * 3f, noticeHeight(large, large * 3f), 0.1f)
+        assertEquals(3 to 4, headerLineBudget(1200, 56, 28, 376, 240, noticeShowing = true))
+        assertEquals(2 to 2, headerLineBudget(800, 56, 28, 376, 240, noticeShowing = true))
+        assertEquals(3 to 0, headerLineBudget(800, 56, 28, 376, 240, noticeShowing = false))
+        assertEquals(1 to 1, headerLineBudget(500, 56, 28, 376, 240, noticeShowing = true))
     }
 }

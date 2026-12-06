@@ -278,6 +278,38 @@ internal fun noticeHeight(linePx: Float, capPx: Float): Float {
     return linePx * lines.coerceAtLeast(1)
 }
 
+/**
+ * How many lines the selection and the notice may use.
+ * The grid keeps room to tap. Extra words scroll inside the box.
+ * [otherPx] is everything else stacked with them: tools, the key floor, and the gaps.
+ */
+internal fun headerLineBudget(
+    screenPx: Int,
+    homePx: Int,
+    linePx: Int,
+    otherPx: Int,
+    boardMinPx: Int,
+    noticeShowing: Boolean,
+): Pair<Int, Int> {
+    if (linePx <= 0) return 1 to if (noticeShowing) 1 else 0
+    fun fits(selectionLines: Int, noticeLines: Int): Boolean {
+        val header = homePx + linePx * selectionLines + linePx * noticeLines
+        return header + otherPx + boardMinPx <= screenPx
+    }
+    var selection = 3
+    var notice = if (noticeShowing) 4 else 0
+    while (!fits(selection, notice) && (selection > 1 || notice > 1)) {
+        if (notice > selection && notice > 1) {
+            notice--
+        } else if (selection > 1) {
+            selection--
+        } else {
+            notice--
+        }
+    }
+    return selection to notice
+}
+
 private enum class Page { Home, Loading, Play }
 
 /** A choice on the home screen. Today's puzzle is the same puzzle all day. */
@@ -733,6 +765,41 @@ private fun PlayScreen(
         } else {
             emptySet()
         }
+        val noticeShowing = checkMessage != null
+        val density = LocalDensity.current
+        val linePx = with(density) {
+            val line = MaterialTheme.typography.titleLarge.lineHeight
+            if (line == TextUnit.Unspecified) 28.sp.toPx() else line.toPx()
+        }.toInt().coerceAtLeast(1)
+        val homePx = with(density) { homeButtonHeight().roundToPx() }
+        val gapPx = with(density) { 8.dp.roundToPx() }
+        val toolPx = with(density) { toolHeight.roundToPx() }
+        val keyFloorPx = with(density) { (48.dp * 4 + 8.dp * 3).roundToPx() }
+        val screenPx = with(density) { screenHeight.roundToPx() }
+        val portraitGaps = gapPx * (if (noticeShowing) 5 else 4)
+        val boardMinPx = with(density) { 240.dp.roundToPx() }
+        val (portraitSelection, portraitNotice) = headerLineBudget(
+            screenPx = screenPx,
+            homePx = homePx,
+            linePx = linePx,
+            otherPx = toolPx + keyFloorPx + portraitGaps,
+            boardMinPx = boardMinPx,
+            noticeShowing = noticeShowing,
+        )
+        val portraitHeader = homePx + linePx * portraitSelection + linePx * portraitNotice
+        val keyCap = with(density) {
+            (screenPx - portraitHeader - toolPx - portraitGaps - boardMinPx)
+                .coerceAtLeast(keyFloorPx)
+                .toDp()
+        }
+        val (sideSelection, sideNotice) = headerLineBudget(
+            screenPx = screenPx,
+            homePx = homePx,
+            linePx = linePx,
+            otherPx = gapPx * (if (noticeShowing) 3 else 2),
+            boardMinPx = with(density) { 200.dp.roundToPx() },
+            noticeShowing = noticeShowing,
+        )
         if (sideways) {
             Row(
                 Modifier.fillMaxSize(),
@@ -743,7 +810,7 @@ private fun PlayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome)
+                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice)
                     SudokuBoard(
                         game = game,
                         selected = selected,
@@ -790,14 +857,12 @@ private fun PlayScreen(
                 }
             }
         } else {
-            val keyFloor = 48.dp * 4 + 8.dp * 3
-            val keyCap = (screenHeight - 80.dp - toolHeight - 40.dp - 240.dp).coerceAtLeast(keyFloor)
             Column(
                 Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome)
+                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice)
                 SudokuBoard(
                     game = game,
                     selected = selected,
@@ -976,6 +1041,8 @@ private fun ScreenHeader(
     checkMessage: String?,
     noticeIsError: Boolean,
     onHome: () -> Unit,
+    selectionLines: Int,
+    noticeLines: Int,
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -1010,7 +1077,7 @@ private fun ScreenHeader(
     val selectionMax = with(LocalDensity.current) {
         val line = MaterialTheme.typography.titleLarge.lineHeight
         val linePx = if (line == TextUnit.Unspecified) 0f else line.toPx()
-        val capPx = if (linePx <= 0f) 96.dp.toPx() else linePx * 3
+        val capPx = if (linePx <= 0f) 96.dp.toPx() else linePx * selectionLines
         noticeHeight(linePx, capPx).toDp()
     }
     Text(
@@ -1026,7 +1093,7 @@ private fun ScreenHeader(
         val noticeMax = with(LocalDensity.current) {
             val line = MaterialTheme.typography.titleLarge.lineHeight
             val linePx = if (line == TextUnit.Unspecified) 0f else line.toPx()
-            val capPx = if (linePx <= 0f) 96.dp.toPx() else linePx * 4
+            val capPx = if (linePx <= 0f) 96.dp.toPx() else linePx * noticeLines.coerceAtLeast(1)
             noticeHeight(linePx, capPx).toDp()
         }
         Text(
