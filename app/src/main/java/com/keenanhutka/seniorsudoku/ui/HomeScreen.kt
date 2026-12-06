@@ -313,6 +313,13 @@ internal fun headerLineBudget(
 /** The screen scrolls when the grid would otherwise be squeezed below a tap. */
 internal fun gridNeedsScroll(screenPx: Int, usedPx: Int): Boolean = usedPx > screenPx
 
+/** While the screen scrolls, the whole grid stays on it. It is not taller than the screen. */
+internal fun scrollBoardPx(minPx: Int, screenPx: Int): Int {
+    val screen = screenPx.coerceAtLeast(0)
+    if (minPx <= 0) return screen
+    return minOf(minPx, screen)
+}
+
 /** The width the title shares with Home. Sideways, that is only the left half. */
 internal fun titleSpanPx(screenPx: Int, sideways: Boolean, keysPx: Int, columnGapPx: Int): Int {
     if (!sideways) return screenPx.coerceAtLeast(0)
@@ -883,7 +890,7 @@ private fun PlayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice)
+                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice, clipText = !scrollSide)
                     SudokuBoard(
                         game = game,
                         selected = selected,
@@ -891,7 +898,7 @@ private fun PlayScreen(
                         hintShowing = hintShowing,
                         mistakeShowing = mistakeOnScreen(checkMessage, savedNoHint),
                         modifier = if (scrollSide) {
-                            Modifier.fillMaxWidth().height(with(density) { maxOf(sideBoardMinPx, titleSpan).toDp() })
+                            Modifier.fillMaxWidth().height(with(density) { scrollBoardPx(sideBoardMinPx, screenPx).toDp() })
                         } else {
                             Modifier.weight(1f).fillMaxWidth()
                         },
@@ -941,7 +948,7 @@ private fun PlayScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice)
+                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice, clipText = !scrollPlay)
                 SudokuBoard(
                     game = game,
                     selected = selected,
@@ -949,8 +956,7 @@ private fun PlayScreen(
                     hintShowing = hintShowing,
                     mistakeShowing = mistakeOnScreen(checkMessage, savedNoHint),
                     modifier = if (scrollPlay) {
-                        val side = with(density) { maxOf(boardMinPx, screenWidth.roundToPx()).toDp() }
-                        Modifier.fillMaxWidth().height(side)
+                        Modifier.fillMaxWidth().height(with(density) { scrollBoardPx(boardMinPx, screenPx).toDp() })
                     } else {
                         Modifier.weight(1f).fillMaxWidth()
                     },
@@ -1127,6 +1133,7 @@ private fun ScreenHeader(
     onHome: () -> Unit,
     selectionLines: Int,
     noticeLines: Int,
+    clipText: Boolean,
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -1166,9 +1173,11 @@ private fun ScreenHeader(
     }
     Text(
         text = selection,
-        modifier = Modifier
-            .heightIn(max = selectionMax)
-            .verticalScroll(selectionScroll),
+        modifier = if (clipText) {
+            Modifier.heightIn(max = selectionMax).verticalScroll(selectionScroll)
+        } else {
+            Modifier
+        },
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onBackground,
     )
@@ -1182,10 +1191,11 @@ private fun ScreenHeader(
         }
         Text(
             text = checkMessage,
-            modifier = Modifier
-                .heightIn(max = noticeMax)
-                .verticalScroll(noticeScroll)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = if (clipText) {
+                Modifier.heightIn(max = noticeMax).verticalScroll(noticeScroll).semantics { liveRegion = LiveRegionMode.Polite }
+            } else {
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            },
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = if (noticeIsError) {
