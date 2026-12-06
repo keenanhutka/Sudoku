@@ -890,7 +890,7 @@ private fun PlayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice, clipText = !scrollSide)
+                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice)
                     SudokuBoard(
                         game = game,
                         selected = selected,
@@ -948,7 +948,7 @@ private fun PlayScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice, clipText = !scrollPlay)
+                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice)
                 SudokuBoard(
                     game = game,
                     selected = selected,
@@ -1133,7 +1133,6 @@ private fun ScreenHeader(
     onHome: () -> Unit,
     selectionLines: Int,
     noticeLines: Int,
-    clipText: Boolean,
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -1173,11 +1172,9 @@ private fun ScreenHeader(
     }
     Text(
         text = selection,
-        modifier = if (clipText) {
-            Modifier.heightIn(max = selectionMax).verticalScroll(selectionScroll)
-        } else {
-            Modifier
-        },
+        modifier = Modifier
+            .heightIn(max = selectionMax)
+            .verticalScroll(selectionScroll),
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onBackground,
     )
@@ -1191,11 +1188,10 @@ private fun ScreenHeader(
         }
         Text(
             text = checkMessage,
-            modifier = if (clipText) {
-                Modifier.heightIn(max = noticeMax).verticalScroll(noticeScroll).semantics { liveRegion = LiveRegionMode.Polite }
-            } else {
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            },
+            modifier = Modifier
+                .heightIn(max = noticeMax)
+                .verticalScroll(noticeScroll)
+                .semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = if (noticeIsError) {
