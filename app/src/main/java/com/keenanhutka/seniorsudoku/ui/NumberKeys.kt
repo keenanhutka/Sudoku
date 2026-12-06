@@ -179,6 +179,14 @@ internal fun keySizePx(digitPx: Int, paddingPx: Int, floorPx: Int): Int {
     return max(needed, floorPx).coerceAtLeast(1)
 }
 
+/**
+ * The shortest key that still shows the whole digit.
+ * Shorter than the comfortable size, so Erase can stay on a short screen.
+ */
+internal fun minKeyPx(digitPx: Int, slackPx: Int, tapPx: Int): Int {
+    return keySizePx(digitPx, slackPx, tapPx)
+}
+
 /** How tall the stack of keys is, including the gaps between them. */
 internal fun keyStackPx(keyPx: Int, rows: Int, gapPx: Int): Int {
     if (rows <= 0 || keyPx <= 0) return 0
@@ -259,6 +267,15 @@ internal fun preferredKeyPx(): Int {
     val density = LocalDensity.current
     return with(density) {
         keySizePx(DigitText.roundToPx(), 24.dp.roundToPx(), 56.dp.roundToPx())
+    }
+}
+
+/** The shortest key that still shows the digit and can be tapped. */
+@Composable
+internal fun minimumKeyPx(): Int {
+    val density = LocalDensity.current
+    return with(density) {
+        minKeyPx(DigitText.roundToPx(), 12.dp.roundToPx(), 48.dp.roundToPx())
     }
 }
 

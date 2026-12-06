@@ -844,7 +844,7 @@ private fun PlayScreen(
         )
         val gapPx = with(density) { 8.dp.roundToPx() }
         val toolPx = with(density) { toolHeight.roundToPx() }
-        val keyFloorPx = keyStackPx(preferredKeyPx(), rows = 4, gapPx = gapPx)
+        val keyFloorPx = keyStackPx(minimumKeyPx(), rows = 4, gapPx = gapPx)
         val screenPx = with(density) { screenHeight.roundToPx() }
         val portraitGaps = gapPx * (if (noticeShowing) 5 else 4)
         val boardMinPx = with(density) { 240.dp.roundToPx() }
