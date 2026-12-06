@@ -316,6 +316,20 @@ internal fun gridNeedsScroll(screenPx: Int, usedPx: Int): Boolean = usedPx > scr
 /** Sideways, the number keys scroll instead of shrinking below a tap. */
 internal fun keysNeedScroll(roomPx: Int, floorPx: Int): Boolean = roomPx < floorPx
 
+/**
+ * How tall one tool row is.
+ * The row shrinks a little before the number keys are pushed off the screen.
+ */
+internal fun fittedToolRowPx(preferredPx: Int, minPx: Int, rows: Int, gapPx: Int, roomPx: Int): Int {
+    if (rows <= 0 || preferredPx <= 0) return 0
+    val floor = minPx.coerceAtLeast(1).coerceAtMost(preferredPx)
+    val gaps = gapPx.coerceAtLeast(0) * (rows - 1)
+    val fitted = (roomPx - gaps) / rows
+    if (fitted >= preferredPx) return preferredPx
+    if (fitted <= floor) return floor
+    return fitted
+}
+
 /** While the screen scrolls, the whole grid stays on it. It is not taller than the screen. */
 internal fun scrollBoardPx(minPx: Int, screenPx: Int): Int {
     val screen = screenPx.coerceAtLeast(0)
@@ -874,7 +888,15 @@ private fun PlayScreen(
         )
         val sideHeader = homePx + linePx * sideSelection + linePx * sideNotice
         val scrollSide = gridNeedsScroll(screenPx, sideHeader + sideGaps + sideBoardMinPx)
-        val scrollKeys = keysNeedScroll(screenPx - toolPx - gapPx, keyFloorPx)
+        val sideToolRowPx = fittedToolRowPx(
+            preferredPx = with(density) { ToolHeight.roundToPx() },
+            minPx = with(density) { 48.dp.roundToPx() },
+            rows = toolRows,
+            gapPx = gapPx,
+            roomPx = screenPx - gapPx - keyFloorPx,
+        )
+        val sideToolPx = keyStackPx(sideToolRowPx, rows = toolRows, gapPx = gapPx)
+        val scrollKeys = keysNeedScroll(screenPx - sideToolPx - gapPx, keyFloorPx)
         val scrollPlay = gridNeedsScroll(
             screenPx,
             portraitHeader + toolPx + portraitGaps + boardMinPx + keyFloorPx,
@@ -930,6 +952,7 @@ private fun PlayScreen(
                         onCheck = onCheck,
                         onHint = onHint,
                         onFill = onFill,
+                        rowHeight = with(density) { sideToolRowPx.toDp() },
                     )
                     NumberKeys(
                         enabled = accept,
@@ -947,7 +970,7 @@ private fun PlayScreen(
                         maxHeight = if (scrollKeys) {
                             with(density) { keyFloorPx.toDp() }
                         } else {
-                            (screenHeight - toolHeight - 8.dp).coerceAtLeast(48.dp)
+                            with(density) { (screenPx - sideToolPx - gapPx).coerceAtLeast(keyFloorPx).toDp() }
                         },
                     )
                 }
@@ -1023,6 +1046,7 @@ private fun PlayTools(
     onCheck: () -> Unit,
     onHint: () -> Unit,
     onFill: () -> Unit,
+    rowHeight: Dp = ToolHeight,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val notesReason = when {
@@ -1039,14 +1063,14 @@ private fun PlayTools(
                 enabled = notesEnabled,
                 reason = notesReason,
                 onClick = onNotes,
-                modifier = Modifier.weight(1f).height(ToolHeight),
+                modifier = Modifier.weight(1f).height(rowHeight),
             )
             ToolButton(
                 text = "Undo",
                 enabled = canUndo,
                 reason = "nothing to undo",
                 onClick = onUndo,
-                modifier = Modifier.weight(1f).height(ToolHeight),
+                modifier = Modifier.weight(1f).height(rowHeight),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1056,14 +1080,14 @@ private fun PlayTools(
                 enabled = hintReason == null,
                 reason = hintReason,
                 onClick = onHint,
-                modifier = Modifier.widthIn(min = 88.dp).height(ToolHeight),
+                modifier = Modifier.widthIn(min = 88.dp).height(rowHeight),
             )
             ToolButton(
                 text = "Check my numbers",
                 enabled = reviewEnabled,
                 reason = "a hint is showing",
                 onClick = onCheck,
-                modifier = Modifier.weight(1f).height(ToolHeight),
+                modifier = Modifier.weight(1f).height(rowHeight),
                 fontSize = 18.sp,
             )
         }
@@ -1071,7 +1095,7 @@ private fun PlayTools(
             ToolButton(
                 text = "Fill solution",
                 onClick = onFill,
-                modifier = Modifier.fillMaxWidth().height(ToolHeight),
+                modifier = Modifier.fillMaxWidth().height(rowHeight),
             )
         }
     }
