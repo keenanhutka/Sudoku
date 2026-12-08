@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.max
 import kotlin.math.min
 
 private val KeyShape = RoundedCornerShape(8.dp)
@@ -175,16 +174,21 @@ private const val KEY_ROWS = 4
  * Tall enough for the digit. A shorter key would cut the number off.
  */
 internal fun keySizePx(digitPx: Int, paddingPx: Int, floorPx: Int): Int {
-    val needed = digitPx.coerceAtLeast(0) + paddingPx.coerceAtLeast(0)
-    return max(needed, floorPx).coerceAtLeast(1)
+    val digit = digitPx.coerceAtLeast(0)
+    val line = digit + digit * 3 / 10
+    val needed = digit + paddingPx.coerceAtLeast(0)
+    return maxOf(needed, line, floorPx).coerceAtLeast(1)
 }
 
 /**
  * The shortest key that still shows the whole digit.
- * Shorter than the comfortable size, so Erase can stay on a short screen.
+ * Taller than the bare letters, so a bold digit is not cut off.
  */
 internal fun minKeyPx(digitPx: Int, slackPx: Int, tapPx: Int): Int {
-    return keySizePx(digitPx, slackPx, tapPx)
+    val digit = digitPx.coerceAtLeast(0)
+    val line = digit + digit * 3 / 10
+    val padded = digit + slackPx.coerceAtLeast(0)
+    return maxOf(line, padded, tapPx).coerceAtLeast(1)
 }
 
 /** How tall the stack of keys is, including the gaps between them. */
@@ -437,7 +441,7 @@ private fun KeyFace(
             modifier = Modifier.clearAndSetSemantics {},
             color = textColor,
             fontSize = fontSize,
-            lineHeight = fontSize,
+            lineHeight = TextUnit.Unspecified,
             letterSpacing = 0.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,

@@ -114,8 +114,9 @@ class NumberKeyTest {
         assertEquals(1, fittedKeyHeight(preferredPx = 56, spacePx = 10, gapPx = 8))
         assertEquals(56, keySizePx(digitPx = 32, paddingPx = 24, floorPx = 56))
         assertEquals(88, keySizePx(digitPx = 64, paddingPx = 24, floorPx = 56))
+        assertEquals(130, keySizePx(digitPx = 100, paddingPx = 24, floorPx = 56))
         assertEquals(48, minKeyPx(digitPx = 32, slackPx = 12, tapPx = 48))
-        assertEquals(76, minKeyPx(digitPx = 64, slackPx = 12, tapPx = 48))
+        assertEquals(83, minKeyPx(digitPx = 64, slackPx = 12, tapPx = 48))
         assertEquals(248, keyStackPx(keyPx = 56, rows = 4, gapPx = 8))
     }
 }
