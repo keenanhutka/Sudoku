@@ -1,6 +1,9 @@
 package com.keenanhutka.seniorsudoku.ui
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -75,7 +78,8 @@ class GridMetricsTest {
         assertEquals(edges[1] - (thin + 1) / 2, right + stroke / 2)
         val span = edges[1] - edges[0]
         val digit = (368f - 4f) * density / 9f * 0.62f
-        val clearance = (span - digit) / 2f
+        val line = digit * 1.2f
+        val clearance = (span - line) / 2f
         assertTrue(clearance > inset + stroke)
     }
 
@@ -121,5 +125,12 @@ class GridMetricsTest {
         assertEquals(paper, wrongDigit)
         assertNotEquals(wrongFill, fill)
         assertNotEquals(wrongFill, wrongDigit)
+    }
+
+    @Test
+    fun aBoldDigitHasRoomAboveAndBelowTheLetters() {
+        val style = digitStyle(20.sp, FontWeight.Bold)
+        assertEquals(24f, style.lineHeight.value, 0.01f)
+        assertEquals(LineHeightStyle.Trim.None, style.lineHeightStyle?.trim)
     }
 }

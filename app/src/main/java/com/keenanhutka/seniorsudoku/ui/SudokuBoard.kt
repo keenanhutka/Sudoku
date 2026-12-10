@@ -32,7 +32,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -311,10 +313,7 @@ private fun Square(
                 text = digit.toString(),
                 modifier = Modifier.clearAndSetSemantics {},
                 color = digitColor,
-                fontSize = digitSize,
-                lineHeight = digitSize,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+                style = digitStyle(digitSize, FontWeight.Bold),
             )
         } else if (notes.isNotEmpty()) {
             NoteGrid(notes, noteSize, noteColor)
@@ -338,9 +337,7 @@ private fun NoteGrid(notes: Set<Int>, fontSize: TextUnit, ink: Color) {
                                 text = digit.toString(),
                                 modifier = Modifier.clearAndSetSemantics {},
                                 color = ink,
-                                fontSize = fontSize,
-                                lineHeight = fontSize,
-                                textAlign = TextAlign.Center,
+                                style = digitStyle(fontSize, FontWeight.Normal),
                             )
                         }
                     }
@@ -349,6 +346,18 @@ private fun NoteGrid(notes: Set<Int>, fontSize: TextUnit, ink: Color) {
         }
     }
 }
+
+/** A little taller than the letters, so a bold digit is not cut off. Still inside the square. */
+internal fun digitStyle(font: TextUnit, weight: FontWeight): TextStyle = TextStyle(
+    fontSize = font,
+    lineHeight = font * 1.2f,
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None,
+    ),
+    fontWeight = weight,
+    textAlign = TextAlign.Center,
+)
 
 /** Same row, column, or box. A square does not see itself. */
 private fun sees(index: Int, other: Int): Boolean {
