@@ -78,10 +78,26 @@ fun SudokuBoard(
                         if (selected != null) drawPeers(selected, EntryInk)
                     },
             ) {
+                val density = LocalDensity.current
+                // toSp already accounts for the system text size, so the digit stays
+                // the same share of the square when that setting is turned up.
+                val (digitSize, digitLine) = with(density) {
+                    val fontPx = cell.toPx() * 0.62f
+                    // The placed square can be a pixel shorter than that share.
+                    // The line has to fit the shortest one, or the frame covers it.
+                    val boardPx = side.roundToPx()
+                    val inset = (ThickLine / 2).roundToPx()
+                    val span = shortestCellPx(boardPx, inset)
+                    val framePad = peerFramePadPx(inset, sharpStroke(1.dp.roundToPx()))
+                    val linePx = digitLinePx(fontPx, (span - framePad * 2).toFloat())
+                    fontPx.toSp() to linePx.toSp()
+                }
                 Squares(
                     game = game,
                     selected = selected,
                     cell = cell,
+                    digitSize = digitSize,
+                    digitLine = digitLine,
                     ink = ink,
                     peerWash = peerWash,
                     onSelect = onSelect,
@@ -208,6 +224,8 @@ private fun Squares(
     game: Game,
     selected: Int?,
     cell: Dp,
+    digitSize: TextUnit,
+    digitLine: TextUnit,
     ink: Color,
     peerWash: Color,
     onSelect: (Int) -> Unit,
@@ -223,6 +241,8 @@ private fun Squares(
                     index = index,
                     selected = selected,
                     cell = cell,
+                    digitSize = digitSize,
+                    digitLine = digitLine,
                     ink = ink,
                     wash = squareFill(
                         marked = selected == index,
@@ -263,6 +283,8 @@ private fun Square(
     index: Int,
     selected: Int?,
     cell: Dp,
+    digitSize: TextUnit,
+    digitLine: TextUnit,
     ink: Color,
     wash: Color,
     onSelect: (Int) -> Unit,
@@ -283,9 +305,6 @@ private fun Square(
         selected = marked,
     )
     val density = LocalDensity.current
-    // toSp already accounts for the system text size, so the digit stays
-    // the same share of the square when that setting is turned up.
-    val digitSize = with(density) { (cell.toPx() * 0.62f).toSp() }
     // Notes sit inside the lines. A related square's frame is drawn on top, so the
     // small digits use the space inside that frame, not the whole square.
     val noteSize = with(density) {
@@ -313,7 +332,7 @@ private fun Square(
                 text = digit.toString(),
                 modifier = Modifier.clearAndSetSemantics {},
                 color = digitColor,
-                style = digitStyle(digitSize, FontWeight.Bold),
+                style = digitStyle(digitSize, FontWeight.Bold, digitLine),
             )
         } else if (notes.isNotEmpty()) {
             NoteGrid(notes, noteSize, noteColor)
@@ -347,10 +366,32 @@ private fun NoteGrid(notes: Set<Int>, fontSize: TextUnit, ink: Color) {
     }
 }
 
+/** How many pixels the shortest square gets. The digit line has to fit that one. */
+internal fun shortestCellPx(boardPx: Int, insetPx: Int): Int {
+    val spans = cellSpans(boardPx, insetPx)
+    var shortest = spans[0]
+    for (span in spans) if (span < shortest) shortest = span
+    return shortest
+}
+
+/**
+ * How far a related square's frame reaches into the square, on the thick side.
+ * The line is centered, so both sides need this much room.
+ */
+internal fun peerFramePadPx(insetPx: Int, peerStrokePx: Int): Int = insetPx + peerStrokePx
+
+/** A little taller than the letters, but not so tall that a frame cuts the digit off. */
+internal fun digitLinePx(fontPx: Float, roomPx: Float): Float {
+    if (fontPx <= 0f) return 0f
+    val wanted = fontPx * 1.2f
+    if (roomPx <= 0f) return wanted
+    return minOf(wanted, roomPx)
+}
+
 /** A little taller than the letters, so a bold digit is not cut off. Still inside the square. */
-internal fun digitStyle(font: TextUnit, weight: FontWeight): TextStyle = TextStyle(
+internal fun digitStyle(font: TextUnit, weight: FontWeight, line: TextUnit = font * 1.2f): TextStyle = TextStyle(
     fontSize = font,
-    lineHeight = font * 1.2f,
+    lineHeight = line,
     lineHeightStyle = LineHeightStyle(
         alignment = LineHeightStyle.Alignment.Center,
         trim = LineHeightStyle.Trim.None,

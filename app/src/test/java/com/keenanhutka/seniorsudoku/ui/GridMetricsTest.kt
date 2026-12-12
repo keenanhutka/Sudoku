@@ -133,4 +133,33 @@ class GridMetricsTest {
         assertEquals(24f, style.lineHeight.value, 0.01f)
         assertEquals(LineHeightStyle.Trim.None, style.lineHeightStyle?.trim)
     }
+
+    @Test
+    fun aShortBoardDoesNotLetTheLineRunIntoTheFrame() {
+        // 200dp is the shortest sideways grid. Density 2.75 makes the shortest
+        // square a pixel under the size the digit is measured from.
+        val density = 2.75f
+        val boardDp = 200f
+        val board = (boardDp * density).roundToInt()
+        val inset = (2f * density).roundToInt()
+        val stroke = sharpStroke((1f * density).roundToInt())
+        val span = shortestCellPx(board, inset)
+        val framePad = peerFramePadPx(inset, stroke)
+        val font = (boardDp - 4f) * density / 9f * 0.62f
+        val room = span - framePad * 2
+        val line = digitLinePx(font, room.toFloat())
+        assertTrue(line <= room)
+        assertTrue(line > font)
+        assertTrue(line < font * 1.2f)
+        // The nominal square is taller than the placed one. Using it would miss.
+        val nominal = ((boardDp - 4f) * density / 9f - framePad * 2)
+        assertTrue(nominal > room)
+        // A full-size board still gets the taller line.
+        val bigDp = 368f
+        val big = (bigDp * density).roundToInt()
+        val bigSpan = shortestCellPx(big, inset)
+        val bigFont = (bigDp - 4f) * density / 9f * 0.62f
+        val bigRoom = bigSpan - framePad * 2
+        assertEquals(bigFont * 1.2f, digitLinePx(bigFont, bigRoom.toFloat()), 0.01f)
+    }
 }
