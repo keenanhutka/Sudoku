@@ -405,7 +405,7 @@ internal fun systemBack(
 /** The opening screen. Pick a puzzle, then tap a square and a number. */
 @Composable
 fun HomeScreen() {
-    // Kept when the phone turns, so the numbers you typed are not wiped.
+    // Kept when the phone turns or dark mode changes, so the numbers you typed are not wiped.
     var game by remember { mutableStateOf<Game?>(null) }
     var page by remember { mutableStateOf(Page.Home) }
     var today by remember { mutableStateOf(false) }
