@@ -38,6 +38,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -709,10 +711,6 @@ fun HomeScreen() {
         val current = game
         when {
             page == Page.Loading || loading -> CenteredMessage("Making a puzzle...")
-            confirmLeave -> LeavePuzzle(
-                onStay = { confirmLeave = false },
-                onLeave = { returnHome() },
-            )
             page == Page.Home || current == null -> HomeMenu(
                 notice = homeNotice,
                 onChoice = { choice -> openPuzzle(choice.level, choice.daily) },
@@ -724,7 +722,14 @@ fun HomeScreen() {
                     returnHome()
                 },
             )
-            else -> PlayScreen(
+            else -> Box(Modifier.fillMaxSize()) {
+                // Stay must not build the grid again. A new grid would jump back to the top.
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .then(if (confirmLeave) Modifier.clearAndSetSemantics {} else Modifier),
+                ) {
+                    PlayScreen(
                 game = current,
                 title = playTitle(current.level, today),
                 selected = selected,
@@ -786,7 +791,15 @@ fun HomeScreen() {
                 onDigit = onDigit,
                 onErase = onErase,
                 onHome = { confirmLeave = true },
-            )
+                    )
+                }
+                if (confirmLeave) {
+                    LeaveCover(
+                        onStay = { confirmLeave = false },
+                        onLeave = { returnHome() },
+                    )
+                }
+            }
         }
     }
 }
@@ -1309,6 +1322,26 @@ private fun homeButtonHeight(): Dp {
     val density = LocalDensity.current
     return with(density) {
         max(56.dp.toPx(), 20.sp.toPx() + 28.dp.toPx()).toDp()
+    }
+}
+
+@Composable
+private fun LeaveCover(onStay: () -> Unit, onLeave: () -> Unit) {
+    // Solid paper, and taps do not fall through to the puzzle underneath.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                        event.changes.forEach { if (!it.isConsumed) it.consume() }
+                    }
+                }
+            },
+    ) {
+        LeavePuzzle(onStay, onLeave)
     }
 }
 
