@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
+import java.util.GregorianCalendar
+import java.util.Locale
 import java.util.TimeZone
 
 class GeneratorTest {
@@ -61,6 +63,23 @@ class GeneratorTest {
         assertEquals(PuzzleDate(2026, 11, 22), todayPuzzleDate(calendar))
         calendar.set(2026, Calendar.JANUARY, 1)
         assertEquals(PuzzleDate(2026, 1, 1), todayPuzzleDate(calendar))
+    }
+
+    @Test
+    fun aPhoneThatCountsYearsDifferentlyStillGetsTheCivilDay() {
+        val civil = GregorianCalendar(TimeZone.getTimeZone("UTC"), Locale.US)
+        civil.set(2024, Calendar.FEBRUARY, 29, 12, 0, 0)
+        civil.set(Calendar.MILLISECOND, 0)
+        val thai = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.forLanguageTag("th-TH"))
+        thai.timeInMillis = civil.timeInMillis
+        assertEquals(PuzzleDate(2024, 2, 29), todayPuzzleDate(thai))
+        val imperial = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.forLanguageTag("ja-JP-u-ca-japanese"))
+        imperial.timeInMillis = civil.timeInMillis
+        assertEquals(PuzzleDate(2024, 2, 29), todayPuzzleDate(imperial))
+        civil.set(2026, Calendar.DECEMBER, 14, 12, 0, 0)
+        civil.set(Calendar.MILLISECOND, 0)
+        thai.timeInMillis = civil.timeInMillis
+        assertEquals(PuzzleDate(2026, 12, 14), todayPuzzleDate(thai))
     }
 
     private fun assertSymmetric(board: Board) {

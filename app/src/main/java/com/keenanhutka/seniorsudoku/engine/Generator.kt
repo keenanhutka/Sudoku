@@ -1,6 +1,8 @@
 package com.keenanhutka.seniorsudoku.engine
 
 import java.util.Calendar
+import java.util.GregorianCalendar
+import java.util.Locale
 import kotlin.random.Random
 
 /** Easy has 40 clues. Medium has 32. Hard has 28. */
@@ -51,10 +53,14 @@ fun dailyPuzzle(date: PuzzleDate): Puzzle {
 
 /** The phone's calendar day. No clock time and no network. */
 fun todayPuzzleDate(now: Calendar = Calendar.getInstance()): PuzzleDate {
+    // A Thai phone counts 2567, and a Japanese calendar counts the era year.
+    // Both can still be a real February 29. The puzzle uses the civil day.
+    val civil = GregorianCalendar(now.timeZone, Locale.US)
+    civil.timeInMillis = now.timeInMillis
     return PuzzleDate(
-        now.get(Calendar.YEAR),
-        now.get(Calendar.MONTH) + 1,
-        now.get(Calendar.DAY_OF_MONTH),
+        civil.get(Calendar.YEAR),
+        civil.get(Calendar.MONTH) + 1,
+        civil.get(Calendar.DAY_OF_MONTH),
     )
 }
 
