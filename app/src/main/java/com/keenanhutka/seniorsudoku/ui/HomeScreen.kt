@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -313,6 +314,13 @@ internal fun headerLineBudget(
 /** The screen scrolls when the grid would otherwise be squeezed below a tap. */
 internal fun gridNeedsScroll(screenPx: Int, usedPx: Int): Boolean = usedPx > screenPx
 
+/**
+ * Hint, Check, and a blocked note are written at the top.
+ * After one of those, show that sentence again if the grid was scrolled.
+ */
+internal fun noticeScrollAfterRequest(request: Int, scrolled: Int): Int =
+    if (request > 0) 0 else scrolled
+
 /** Sideways, the number keys scroll instead of shrinking below a tap. */
 internal fun keysNeedScroll(roomPx: Int, floorPx: Int): Boolean = roomPx < floorPx
 
@@ -423,6 +431,7 @@ fun HomeScreen() {
     var loadJob by remember { mutableStateOf<Job?>(null) }
     var makingFromWellDone by remember { mutableStateOf(false) }
     var heldOff by remember { mutableStateOf<Pair<Int, Set<Int>>?>(null) }
+    var noticeToken by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     val debuggable = isDebuggable()
     val digit = selected?.let { game?.board?.get(it) } ?: 0
@@ -601,6 +610,7 @@ fun HomeScreen() {
                 checkMessage = BlockedNote
                 noticeIsError = true
                 hintShowing = false
+                noticeToken++
                 return@onDigit
             }
             game = next
@@ -652,6 +662,7 @@ fun HomeScreen() {
             selected = mark
             notesOn = false
         }
+        noticeToken++
     }
     val onHint: () -> Unit = onHint@{
         if (hintShowing) return@onHint
@@ -668,6 +679,7 @@ fun HomeScreen() {
             selected = index
         }
         notesOn = keepNotesOn(notesOn, result)
+        noticeToken++
     }
     val onFill: () -> Unit = onFill@{
         val playing = game ?: return@onFill
@@ -730,6 +742,7 @@ fun HomeScreen() {
                 hintShowing = hintShowing,
                 heldDigits = heldDigits,
                 savedNoHint = noHintAside,
+                noticeToken = noticeToken,
                 onSelect = { index ->
                     val previous = selected
                     val (next, clearHint) = selectionAfterTap(
@@ -797,6 +810,7 @@ private fun PlayScreen(
     hintShowing: Boolean,
     savedNoHint: String?,
     heldDigits: Set<Int>,
+    noticeToken: Int,
     onSelect: (Int) -> Unit,
     onNotes: () -> Unit,
     onUndo: () -> Unit,
@@ -904,6 +918,12 @@ private fun PlayScreen(
         val portraitScroll = rememberScrollState()
         val sideScroll = rememberScrollState()
         val keyScroll = rememberScrollState()
+        LaunchedEffect(noticeToken) {
+            val portrait = noticeScrollAfterRequest(noticeToken, portraitScroll.value)
+            if (portrait != portraitScroll.value) portraitScroll.scrollTo(portrait)
+            val side = noticeScrollAfterRequest(noticeToken, sideScroll.value)
+            if (side != sideScroll.value) sideScroll.scrollTo(side)
+        }
         if (sideways) {
             Row(
                 Modifier.fillMaxSize(),
@@ -917,7 +937,7 @@ private fun PlayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice)
+                    ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, sideSelection, sideNotice, noticeToken)
                     SudokuBoard(
                         game = game,
                         selected = selected,
@@ -983,7 +1003,7 @@ private fun PlayScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice)
+                ScreenHeader(title, selected, digit, given, wrong, notesWhileHint(hintShowing, notes), if (notesOn) emptySet() else heldDigits, blockedNotes, checkMessage, noticeIsError, onHome, portraitSelection, portraitNotice, noticeToken)
                 SudokuBoard(
                     game = game,
                     selected = selected,
@@ -1169,6 +1189,7 @@ private fun ScreenHeader(
     onHome: () -> Unit,
     selectionLines: Int,
     noticeLines: Int,
+    noticeToken: Int,
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -1215,7 +1236,7 @@ private fun ScreenHeader(
         color = MaterialTheme.colorScheme.onBackground,
     )
     if (checkMessage != null) {
-        val noticeScroll = remember(checkMessage) { ScrollState(0) }
+        val noticeScroll = remember(checkMessage, noticeToken) { ScrollState(0) }
         val noticeMax = with(LocalDensity.current) {
             val line = MaterialTheme.typography.titleLarge.lineHeight
             val linePx = if (line == TextUnit.Unspecified) 0f else line.toPx()
