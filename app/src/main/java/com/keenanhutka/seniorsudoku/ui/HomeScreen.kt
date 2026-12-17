@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -55,6 +56,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.keenanhutka.seniorsudoku.data.PuzzleStore
+import com.keenanhutka.seniorsudoku.data.SavedPuzzle
 import com.keenanhutka.seniorsudoku.engine.Board
 import com.keenanhutka.seniorsudoku.engine.HintResult
 import com.keenanhutka.seniorsudoku.engine.Level
@@ -74,7 +77,7 @@ private val ToolHeight = 56.dp
 private val ToolShape = RoundedCornerShape(8.dp)
 internal const val BlockedNote = "That number is already in this row, column, or box."
 private const val CouldNotMake = "Could not make a puzzle. Try again."
-internal const val LeaveWarning = "This puzzle is not saved yet."
+internal const val LeaveWarning = "This puzzle will be cleared."
 /** Numbers just removed stay off until a different square is marked. */
 internal fun heldOffDigit(
     number: Int,
@@ -380,6 +383,16 @@ internal fun homeRowHeight(buttonPx: Int, titleLinePx: Int, titleLines: Int): In
 
 private enum class Page { Home, Loading, Play }
 
+/** The parts that are written on the phone after each change. */
+private data class SavePicture(
+    val page: Page,
+    val game: Game?,
+    val today: Boolean,
+    val selected: Int?,
+    val notesOn: Boolean,
+    val held: Pair<Int, Set<Int>>?,
+)
+
 /** A choice on the home screen. Today's puzzle is the same puzzle all day. */
 internal enum class HomeChoice(val label: String, val action: String, val level: Level, val daily: Boolean) {
     Today("Today's puzzle", "Play today's puzzle", Level.Medium, true),
@@ -434,6 +447,9 @@ fun HomeScreen() {
     var makingFromWellDone by remember { mutableStateOf(false) }
     var heldOff by remember { mutableStateOf<Pair<Int, Set<Int>>?>(null) }
     var noticeToken by remember { mutableStateOf(0) }
+    var restored by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val store = remember { PuzzleStore(context) }
     val scope = rememberCoroutineScope()
     val debuggable = isDebuggable()
     val digit = selected?.let { game?.board?.get(it) } ?: 0
@@ -692,6 +708,56 @@ fun HomeScreen() {
         }
     }
 
+    // Closing the app must not wipe the numbers. Leave and Done still clear them.
+    LaunchedEffect(Unit) {
+        try {
+            val saved = store.read()
+            if (saved != null && game == null && page == Page.Home && !loading) {
+                val playing = Game.restore(saved.record)
+                if (playing != null) {
+                    game = playing
+                    today = saved.today
+                    selected = saved.selected
+                    notesOn = saved.notesOn
+                    heldOff = saved.held
+                    checkMessage = null
+                    noHintAside = null
+                    hintShowing = false
+                    page = Page.Play
+                }
+            }
+        } finally {
+            restored = true
+        }
+    }
+    LaunchedEffect(restored) {
+        if (!restored) return@LaunchedEffect
+        snapshotFlow {
+            SavePicture(page, game, today, selected, notesOn, heldOff)
+        }.collect { picture ->
+            val playing = picture.game
+            try {
+                if (picture.page == Page.Home || playing == null) {
+                    store.clear()
+                } else {
+                    store.write(
+                        SavedPuzzle(
+                            today = picture.today,
+                            selected = picture.selected,
+                            notesOn = picture.notesOn,
+                            held = picture.held,
+                            record = playing.toRecord(),
+                        ),
+                    )
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                // The puzzle stays on screen. The next change tries the write again.
+            }
+        }
+    }
+
     val back = systemBack(
         making = loading || page == Page.Loading,
         askingToLeave = confirmLeave,
@@ -710,6 +776,7 @@ fun HomeScreen() {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val current = game
         when {
+            !restored -> CenteredMessage("Opening...")
             page == Page.Loading || loading -> CenteredMessage("Making a puzzle...")
             page == Page.Home || current == null -> HomeMenu(
                 notice = homeNotice,

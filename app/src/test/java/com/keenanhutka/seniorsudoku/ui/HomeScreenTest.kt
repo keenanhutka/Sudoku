@@ -25,7 +25,7 @@ class HomeScreenTest {
         assertEquals("Easy", playTitle(Level.Easy, today = false))
         assertEquals("Medium", playTitle(Level.Medium, today = false))
         assertEquals("Hard", playTitle(Level.Hard, today = false))
-        assertEquals("This puzzle is not saved yet.", LeaveWarning)
+        assertEquals("This puzzle will be cleared.", LeaveWarning)
         assertEquals(SystemBack.LeaveTheApp, systemBack(making = false, askingToLeave = false, puzzleOnScreen = false, finished = false))
         assertEquals(SystemBack.AskToLeave, systemBack(making = false, askingToLeave = false, puzzleOnScreen = true, finished = false))
         assertEquals(SystemBack.Stay, systemBack(making = false, askingToLeave = true, puzzleOnScreen = true, finished = false))

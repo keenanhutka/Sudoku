@@ -45,6 +45,20 @@ class Game private constructor(
 
     fun canUndo(): Boolean = history.isNotEmpty()
 
+    /** The boards and notes, so they can be written on the phone and read back. */
+    internal fun toRecord(): GameRecord {
+        return GameRecord(
+            level = level,
+            clues = clues.toText(),
+            solution = solution.toText(),
+            board = board.toText(),
+            notes = notes.map { cell -> cell.sorted().joinToString("") },
+            history = history.map { moment ->
+                moment.board.toText() to moment.notes.map { cell -> cell.sorted().joinToString("") }
+            },
+        )
+    }
+
     /** Writes a digit. Clears that cell's notes, and drops this digit from notes that can see it. */
     fun enterDigit(index: Int, digit: Int): Game {
         requireCell(index)
@@ -159,6 +173,74 @@ class Game private constructor(
                 notes = List(Board.CELL_COUNT) { emptySet() },
                 history = emptyList(),
             )
+        }
+
+        /**
+         * The puzzle that was written down.
+         * Null when a clue was changed, the finished grid is illegal, or a note sits on a filled square.
+         */
+        internal fun restore(record: GameRecord): Game? {
+            val clues = readBoard(record.clues) ?: return null
+            val solution = readBoard(record.solution) ?: return null
+            val board = readBoard(record.board) ?: return null
+            if (!finishedOk(solution)) return null
+            if (!cluesKept(clues, solution, board)) return null
+            val notes = readNotes(record.notes, board) ?: return null
+            val history = ArrayList<Moment>(record.history.size)
+            for ((pastBoard, pastNotes) in record.history) {
+                val earlier = readBoard(pastBoard) ?: return null
+                if (!cluesKept(clues, solution, earlier)) return null
+                val earlierNotes = readNotes(pastNotes, earlier) ?: return null
+                history.add(Moment(earlier, earlierNotes))
+            }
+            return Game(record.level, clues, solution, board, notes, history)
+        }
+
+        private fun readBoard(text: String): Board? {
+            return try {
+                Board.fromText(text)
+            } catch (error: IllegalArgumentException) {
+                null
+            }
+        }
+
+        private fun finishedOk(solution: Board): Boolean {
+            return try {
+                requireFinished(solution)
+                true
+            } catch (error: IllegalArgumentException) {
+                false
+            }
+        }
+
+        /** A printed clue is still that clue, in the puzzle and in this board. */
+        private fun cluesKept(clues: Board, solution: Board, board: Board): Boolean {
+            for (index in 0 until Board.CELL_COUNT) {
+                val clue = clues[index]
+                if (clue != 0 && (clue != solution[index] || board[index] != clue)) return false
+            }
+            return true
+        }
+
+        /** A filled square has no pencil marks. A mark is a digit from 1 to 9, once. */
+        private fun readNotes(cells: List<String>, board: Board): List<Set<Int>>? {
+            if (cells.size != Board.CELL_COUNT) return null
+            val notes = ArrayList<Set<Int>>(Board.CELL_COUNT)
+            for (index in cells.indices) {
+                val text = cells[index]
+                if (board[index] != 0) {
+                    if (text.isNotEmpty()) return null
+                    notes.add(emptySet())
+                    continue
+                }
+                val marks = linkedSetOf<Int>()
+                for (character in text) {
+                    val digit = character.digitToIntOrNull() ?: return null
+                    if (digit !in 1..9 || !marks.add(digit)) return null
+                }
+                notes.add(marks)
+            }
+            return notes
         }
 
         private fun requireFinished(solution: Board) {
