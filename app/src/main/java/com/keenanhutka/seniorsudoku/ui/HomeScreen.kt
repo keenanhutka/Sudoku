@@ -448,6 +448,7 @@ fun HomeScreen() {
     var heldOff by remember { mutableStateOf<Pair<Int, Set<Int>>?>(null) }
     var noticeToken by remember { mutableStateOf(0) }
     var restored by remember { mutableStateOf(false) }
+    var saveReady by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val store = remember { PuzzleStore(context) }
     val scope = rememberCoroutineScope()
@@ -726,18 +727,23 @@ fun HomeScreen() {
                     page = Page.Play
                 }
             }
+            saveReady = true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            // A failed read must not clear the file.
         } finally {
             restored = true
         }
     }
-    LaunchedEffect(restored) {
-        if (!restored) return@LaunchedEffect
+    LaunchedEffect(saveReady) {
+        if (!saveReady) return@LaunchedEffect
         snapshotFlow {
             SavePicture(page, game, today, selected, notesOn, heldOff)
         }.collect { picture ->
             val playing = picture.game
             try {
-                if (picture.page == Page.Home || playing == null) {
+                if (playing == null) {
                     store.clear()
                 } else {
                     store.write(

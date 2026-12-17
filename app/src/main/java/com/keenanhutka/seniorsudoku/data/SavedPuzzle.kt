@@ -35,8 +35,10 @@ internal fun encodeSaved(saved: SavedPuzzle): String = buildString {
     appendLine("solution ${saved.record.solution}")
     appendLine("board ${saved.record.board}")
     appendLine("pencil ${saved.record.notes.joinToString(",")}")
-    appendLine("past ${saved.record.history.size}")
-    for ((board, notes) in saved.record.history) {
+    // A very long undo list used to make the file unreadable, and the next open deleted it.
+    val history = saved.record.history.takeLast(MAX_HISTORY)
+    appendLine("past ${history.size}")
+    for ((board, notes) in history) {
         appendLine(board)
         appendLine(notes.joinToString(","))
     }

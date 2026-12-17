@@ -54,4 +54,31 @@ class SavedPuzzleTest {
         notes[filled] = "1"
         assertNull(Game.restore(game.toRecord().copy(notes = notes)))
     }
+
+    @Test
+    fun aVeryLongUndoListKeepsTheNewestSteps() {
+        val game = Game.start(puzzle)
+        val start = game.toRecord()
+        val hole = (0 until 81).first { puzzle.board[it] == 0 }
+        fun withDigit(digit: Char): String {
+            val chars = start.board.toCharArray()
+            chars[hole] = digit
+            return String(chars)
+        }
+        val history = List(401) { index ->
+            val digit = when (index) {
+                0 -> '1'
+                400 -> '2'
+                else -> '0'
+            }
+            withDigit(digit) to start.notes
+        }
+        val back = decodeSaved(
+            encodeSaved(SavedPuzzle(false, null, false, null, start.copy(history = history))),
+        )
+        assertEquals(400, back!!.record.history.size)
+        assertEquals('0', back.record.history.first().first[hole])
+        assertEquals('2', back.record.history.last().first[hole])
+        assertTrue(Game.restore(back.record) != null)
+    }
 }
